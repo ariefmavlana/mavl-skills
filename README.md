@@ -31,6 +31,7 @@ graph TD
     Skills --> Security[authentication-security/SKILL.md]
     Skills --> DevOps[docker-devops/SKILL.md]
     Skills --> AI_Eng[ai-engineering-crewai/SKILL.md]
+    Skills --> Docs[documentations/SKILL.md]
 ```
 
 ---
@@ -54,7 +55,8 @@ dev-skills/
     ├── testing-quality/SKILL.md             ← Vitest, Playwright, pytest, Ruff
     ├── authentication-security/SKILL.md     ← Better Auth, OWASP, Defense in Depth
     ├── project-bootstrap/SKILL.md           ← CLI scaffold cepat untuk project baru
-    └── engineering-fundamentals/SKILL.md    ← Git conventional commits, PR template, incident
+    ├── engineering-fundamentals/SKILL.md    ← Git conventional commits, PR template, incident
+    └── documentations/SKILL.md              ← Standar dokumentasi corporate-grade, istilah miring
 ```
 
 Setiap file `SKILL.md` diawali dengan metadata *frontmatter* (`name` & `description`) yang didesain agar mudah diindeks secara dinamis oleh AI Agent.
