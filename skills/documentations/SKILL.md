@@ -78,6 +78,11 @@ Spesifikasi teknis untuk setiap antarmuka pemrograman aplikasi (*application pro
     *   *Salah:* "Database harus dibuat setelah Anda menjalankan perintah docker."
     *   *Benar:* "Jalankan perintah *docker-compose* untuk menginisialisasi kontainer basis data."
 
+### 3. Humanisasi & Eliminasi Pola AI (*Humanizing & Eliminating AI Signatures*)
+*   **Larangan Daftar Berpoin Tanda Hubung (`-`) Berulang:** Hindari penyusunan dokumen yang didominasi oleh deretan poin-poin menggunakan tanda hubung (`-`) tanpa analisis mendalam. Gaya penulisan ini merupakan ciri khas teks buatan kecerdasan buatan (*AI-generated text*) yang malas dan tidak natural.
+*   **Preferensi Prosa, Tabel, dan Daftar Bernomor:** Gunakan paragraf naratif terstruktur (*humanized prose*) untuk menjelaskan konsep, tabel komparatif untuk perbandingan data, dan daftar bernomor (`1.`, `2.`, `3.`) untuk urutan langkah logis.
+*   **Ketelitian Tanpa Batas (*Zero Gaps, Zero Miss, & Zero Inconsistency*):** Dokumentasi harus merinci setiap transisi keadaan sistem secara utuh. Setiap masukan (*input*) wajib memiliki luaran (*output*) yang terdefinisi dengan jelas tanpa menyisakan asumsi kosong atau ketidaksesuaian logis.
+
 ---
 
 ## 📊 Visualisasi & Diagram (*Visualization Standards*)
@@ -169,6 +174,7 @@ Mendaftarkan akun pengguna baru ke dalam sistem multi-penyewa (*multi-tenant sys
 ## ❌ Hal yang Harus Dihindari dalam Dokumentasi Teknis
 
 *   **Menulis Istilah Teknis Asing Tanpa Format Miring:** Menulis istilah seperti *middleware*, *setup*, *query*, atau *request* menggunakan font tegak biasa tanpa tanda miring.
+*   **Penggunaan Daftar Berpoin Tanda Hubung (`-`) Berlebihan:** Menyusun seluruh penjelasan teknis rumit hanya dengan daftar *bullet points* tanda hubung (`-`) berturut-turut tanpa didukung oleh narasi (*humanized prose*) yang matang.
 *   **Menggunakan Tanggal Relatif:** Menggunakan kata "kemarin", "bulan depan", atau "saat ini". Selalu gunakan format tanggal absolut berbasis standar *ISO 8601* (misalnya: `YYYY-MM-DD`).
 *   **Menulis Dokumentasi Stateless:** Menulis panduan instalasi tanpa memberikan penjelasan langkah verifikasi kesuksesan instalasi (*verification steps*).
 *   **Menyimpan Kredensial Nyata:** Menulis contoh token API (*API key*), kata sandi database, atau kunci privat (*private key*) yang asli ke dalam file dokumentasi. Selalu gunakan nilai contoh (*mock values* / *dummy placeholders*).
