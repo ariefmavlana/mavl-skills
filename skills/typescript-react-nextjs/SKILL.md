@@ -3,77 +3,93 @@ name: typescript-react-nextjs
 description: Gunakan skill ini untuk semua pekerjaan yang menyentuh React, Next.js (App Router), atau TypeScript — membuat komponen, routing, data fetching/caching, server actions, state management, forms, performance, atau konfigurasi tsconfig/build. Trigger juga saat membahas migrasi Pages Router ke App Router atau upgrade versi Next.js/React.
 ---
 
-# React + Next.js + TypeScript
+# ⚡ React, Next.js & TypeScript
 
-## Versi acuan (cek ulang tiap beberapa bulan — ekosistem ini rilis cepat)
+## 📅 Versi Acuan Utama (Juli 2026)
 
-Per Juli 2026: **Next.js 16.2.10** stable (major 16 rilis Oktober 2025), jalan di atas **React 19.2.7**. Node.js minimum **22.0+** (Node 24 LTS direkomendasikan). Next.js merilis patch keamanan cukup sering menyasar App Router/Server Components/Middleware/Proxy — selalu pin versi dan update rutin. Jalankan `npm show next version` untuk konfirmasi angka pasti sebelum pin versi di project nyata — jangan asumsikan angka di atas masih akurat kalau ini dibaca jauh setelah Juli 2026.
+*   **Next.js:** `16.2.10` Stable (App Router default)
+*   **React:** `19.2.7` Stable
+*   **Node.js Runtime:** `22.0+` Minimum (`24 LTS` Direkomendasikan)
 
-## Perubahan besar yang wajib diikuti di Next.js 16
+> [!IMPORTANT]
+> Next.js sering merilis *security patches* untuk App Router/Server Components/Proxy. Selalu periksa dan gunakan versi stabil terbaru sebelum melakukan instalasi. Gunakan `npm show next version` untuk mendapatkan versi terbaru.
 
-- **Turbopack adalah bundler default** untuk `next dev` maupun `next build`. Custom webpack config lama perlu direview/dimigrasi — jangan asumsikan otomatis kepakai.
-- **`middleware.ts` → `proxy.ts`**. Nama file & konsepnya diganti untuk memperjelas ini adalah network boundary, bukan middleware aplikasi biasa. File harus mengekspor fungsi bernama `proxy` atau default export — kalau masih pakai nama/pola lama, Next.js 16 akan error eksplisit, bukan silent fail.
-- **Async request APIs**: `cookies()`, `headers()`, `params`, `searchParams` semuanya **async** — selalu `await`. Ini breaking change dari Pages Router lama dan Next.js ≤14.
-- **Cache Components (`"use cache"`)**: caching sekarang **opt-in eksplisit**. Semua dynamic code dieksekusi at request time secara default. Butuh caching → tandai eksplisit `"use cache"` di level page/component/function.
-- **React Compiler stabil** (opsional, belum default) — auto-memoization tanpa `useMemo`/`useCallback` manual.
-- `next lint` dan AMP sudah dihapus di beberapa rilis — jangan sarankan `next lint` untuk project baru, pakai ESLint/Biome langsung.
+---
 
-## Struktur project yang direkomendasikan (App Router)
+## 🚀 Perubahan Besar Next.js 16 (Wajib Diikuti)
+
+*   **Turbopack Bundler:** Default untuk `next dev` dan `next build`. Konfigurasi custom Webpack lama harus ditinjau ulang sebelum migrasi.
+*   **Proxy System (`proxy.ts`):** File `middleware.ts` kini diubah namanya menjadi `proxy.ts`. Konsepnya difokuskan sebagai *network boundary*. File ini harus mengekspor fungsi `proxy` (atau export default).
+*   **Async Request APIs:** Fungsi `cookies()`, `headers()`, `params`, dan `searchParams` bersifat **async** (wajib di-`await`).
+*   **Opt-In Cache (`"use cache"`):** Secara default, semua kode dinamis akan dieksekusi saat request time. Caching kini bersifat opt-in eksplisit dengan menaruh direktif `"use cache"` di atas modul/fungsi.
+*   **ESLint/Biome Native:** Perintah `next lint` dan sistem bawaannya telah dideprecated. Gunakan Biome atau ESLint langsung pada root repository.
+
+---
+
+## 📁 Struktur Folder Proyek yang Direkomendasikan
 
 ```
 src/
 ├── app/
-│   ├── (marketing)/           # route group, tidak memengaruhi URL
+│   ├── (marketing)/           # Route groups (tidak memengaruhi path URL)
 │   ├── (dashboard)/
 │   │   ├── layout.tsx
 │   │   └── settings/page.tsx
-│   ├── api/                   # route handler untuk webhook/external caller saja
-│   ├── proxy.ts                # network boundary (dulu middleware.ts)
+│   ├── api/                   # Route handler khusus webhook/caller eksternal
+│   ├── proxy.ts               # Network boundary (pengganti middleware.ts)
 │   └── layout.tsx
 ├── components/
-│   ├── ui/                    # primitive/reusable (button, input, dsb)
-│   └── features/               # komponen spesifik-fitur
-├── lib/                        # utilitas, client instance (prisma, auth)
-├── hooks/
-├── types/
-└── actions/                    # Server Actions dikelompokkan per domain
+│   ├── ui/                    # Komponen primitif/reusable (Button, Input, dsb)
+│   └── features/              # Komponen spesifik untuk fitur tertentu
+├── lib/                       # Instansiasi client library (Prisma, Auth, dsb)
+├── hooks/                     # Custom react hooks
+├── types/                     # TypeScript types/interfaces global
+└── actions/                   # Server Actions dikelompokkan per domain/modul
 ```
 
-## Pola yang direkomendasikan
+---
 
-- **App Router untuk semua project baru.** Pages Router hanya untuk maintain project lama.
-- Default ke **Server Components**; tambahkan `"use client"` hanya pada leaf component yang benar-benar butuh interaktivitas/browser API/hooks state — dorong boundary client sedalam mungkin ke bawah tree, jangan taruh di root layout.
-- **Server Actions** untuk mutasi data dari form; validasi input di dalamnya dengan Zod sebelum menyentuh database — jangan percaya `FormData` mentah.
-  ```ts
-  "use server";
-  import { z } from "zod";
+## 💡 Pola Implementasi Terbaik
 
-  const schema = z.object({ email: z.string().email(), name: z.string().min(1) });
+### 1. Server Components vs Client Components
+Secara default, buat semua komponen sebagai **Server Components**. Tambahkan direktif `"use client"` hanya di ujung hierarki pohon komponen (*leaf components*) yang benar-benar membutuhkan browser API, hooks state, atau event listeners.
 
-  export async function createUser(formData: FormData) {
-    const parsed = schema.safeParse(Object.fromEntries(formData));
-    if (!parsed.success) return { error: parsed.error.flatten() };
-    // ...simpan ke DB, revalidateTag/revalidatePath setelahnya
+### 2. Server Actions & Zod Validation
+Validasi data dari form secara ketat menggunakan library **Zod** di dalam Server Actions sebelum menyimpan ke database. Jangan pernah mempercayai data mentah dari `FormData`.
+
+```ts
+"use server";
+import { z } from "zod";
+
+const UserSchema = z.object({
+  email: z.string().email("Format email tidak valid"),
+  name: z.string().min(1, "Nama tidak boleh kosong"),
+});
+
+export async function createUser(formData: FormData) {
+  const parsed = UserSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { error: parsed.error.flatten() };
   }
-  ```
-- Data fetching: `fetch()` native dengan cache directive eksplisit, atau server component `async`. Hindari client-side `useEffect` + `fetch` untuk data yang bisa didapat di server.
-- Untuk data yang **memang** butuh interaktivitas client (search-as-you-type, infinite scroll, polling) gunakan **TanStack Query** — jangan reimplement cache/retry/dedupe manual dengan `useEffect` mentah.
-- State management: mulai dari React state/context bawaan. Baru pertimbangkan **Zustand** untuk state klien global yang kompleks (bukan server state — server state selalu lewat TanStack Query/Server Component, jangan dobel-simpan di client store). Hindari Redux untuk project baru kecuali requirement tim memang menuntutnya.
-- Forms: **React Hook Form + Zod** (via `@hookform/resolvers/zod`) untuk form kompleks dengan banyak field/validasi; untuk form sederhana, Server Action + `useActionState` (React 19) sudah cukup tanpa library tambahan.
-- Styling: Tailwind CSS sebagai default; kombinasikan `clsx`/`tailwind-merge` untuk conditional class; gunakan `cva` (class-variance-authority) untuk component dengan banyak varian visual.
+  // Lakukan query database dengan parsed.data
+}
+```
 
-## Performance checklist
+### 3. Data Fetching & Caching
+* Gunakan native `fetch()` dengan direktif cache yang eksplisit atau fungsi server component async.
+* Gunakan **TanStack Query** untuk data yang membutuhkan interaktivitas dinamis client (seperti pencarian *live*, polling, infinite scroll, dsb.).
+* Gunakan **Zustand** untuk manajemen state client global yang kompleks. Hindari Redux kecuali dibutuhkan untuk kebutuhan legacy.
 
-- Gunakan `next/image` untuk semua gambar (bukan `<img>` mentah) — otomatis lazy-load, resize, format modern (AVIF/WebP).
-- Gunakan `next/font` untuk font loading (self-hosted, tanpa layout shift) — jangan `<link>` ke Google Fonts CDN langsung.
-- Bungkus komponen berat yang tidak dibutuhkan saat initial render dengan `next/dynamic` (code splitting).
-- Streaming: manfaatkan `<Suspense>` di sekitar bagian halaman yang datanya lambat, supaya bagian lain tetap render cepat — jangan blokir seluruh halaman menunggu satu query lambat.
-- Cek bundle size dengan `@next/bundle-analyzer` sebelum menambah dependency client besar (date library, chart library, dsb) — pertimbangkan alternatif lebih kecil (`date-fns`/`dayjs` vs `moment`).
+---
 
-## TypeScript — non-negotiable
+## 🛡️ Aturan Strict TypeScript (Non-Negotiable)
 
-```jsonc
-// tsconfig.json — baseline yang wajib
+> [!WARNING]
+> Penggunaan type `any` sangat dilarang. Selalu gunakan tipe data yang tepat atau gunakan `unknown` diikuti dengan *type narrowing*.
+
+Konfigurasi minimal `tsconfig.json` yang wajib digunakan:
+
+```json
 {
   "compilerOptions": {
     "strict": true,
@@ -86,22 +102,14 @@ src/
 }
 ```
 
-- Jangan gunakan `any` untuk "menyelesaikan" error type — cari akar masalahnya atau gunakan `unknown` + narrowing.
-- Validasi data dari luar (API response, form input, env var) pakai **Zod** di boundary, jangan cuma `as Type`. Untuk env var, pakai pattern `src/env.ts` yang mem-validasi `process.env` sekali di startup dan export hasil yang sudah typed.
-- Gunakan `satisfies` untuk literal object yang butuh type-check tapi juga mau tetap punya inferred narrow type.
-- Gunakan **named export** sebagai default (bukan `export default`) kecuali untuk file yang memang konvensinya butuh default export (page/layout Next.js, dynamic import) — named export lebih mudah di-refactor dan di-trace oleh tooling.
+*   **Named Exports:** Gunakan *named exports* secara default (mis. `export const MyComponent = ...`) karena mempermudah refactoring dan pelacakan oleh tooling. Gunakan *default export* hanya jika diwajibkan oleh konvensi framework (seperti file `page.tsx` atau `layout.tsx`).
 
-## Jebakan umum (gotchas)
+---
 
-- Lupa `await` pada `cookies()`/`headers()`/`params` setelah upgrade ke Next.js 15/16 — sering muncul sebagai warning, bukan crash langsung, gampang lolos review.
-- Menaruh secret/API key di komponen yang ternyata ke-bundle ke client karena boundary `"use client"` salah tempat.
-- Menduplikasi data fetching yang sama di banyak komponen tanpa memanfaatkan React `cache()` atau request memoization bawaan fetch.
-- Import server-only module (Prisma client, secret) tanpa proteksi `import "server-only"` di file tersebut — bisa ke-bundle ke client tanpa error jelas di beberapa kasus.
-- Menyimpan server state (data dari API) di Zustand/Redux padahal sudah dipegang TanStack Query — menyebabkan dua sumber kebenaran yang bisa out-of-sync.
+## ❌ Hal yang Harus Dihindari
 
-## Hindari
-
-- Menyarankan Create React App — sudah deprecated, pakai Vite (SPA murni) atau Next.js (full-stack/SSR).
-- Menulis komponen class-based baru — gunakan function component + hooks.
-- `getServerSideProps`/`getStaticProps` untuk project baru — itu API Pages Router, tidak dipakai di App Router.
-- `useEffect` untuk fetch data yang seharusnya bisa diambil di server component.
+*   **Create React App (CRA):** Gunakan Vite untuk SPA murni atau Next.js untuk aplikasi SSR/Fullstack.
+*   **Class Components:** Selalu gunakan *function components* dengan *React Hooks*.
+*   **useEffect Data Fetching:** Menggunakan `useEffect` untuk fetch data yang seharusnya bisa diambil langsung di tingkat server component.
+*   **Duplicate Server State:** Menyimpan salinan data database ke dalam state manager client (seperti Zustand) yang mengakibatkan tidak sinkronnya sumber kebenaran data (*source of truth*).
+*   **Direct Google Fonts CDN:** Menggunakan link Google Fonts langsung. Gunakan modul `next/font` untuk mengunduh secara lokal saat build time.

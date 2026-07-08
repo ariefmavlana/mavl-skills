@@ -1,59 +1,116 @@
-# Dev Skills Pack — Fullstack + AI Engineering
+# ⚡ Dev Skills Pack — Fullstack + AI Engineering
 
-Kumpulan referensi best-practice pribadi untuk stack: **React, Next.js, TypeScript, Python, Django, FastAPI, Express, Prisma, PostgreSQL, Docker, dan AI Engineering (CrewAI)**. Dibuat supaya bisa dipakai ulang di semua tool yang kamu pakai — Claude Code/claude.ai, Antigravity, opencode, GitHub Copilot, Cursor, Windsurf, dll — tanpa perlu menulis ulang instruksi yang sama berkali-kali.
+> Kumpulan referensi *best-practice* dan pedoman teknis terstandarisasi untuk pengembangan aplikasi modern dengan stack utama **React, Next.js, TypeScript, Python, Django, FastAPI, Express, Prisma, PostgreSQL, Docker, dan AI Engineering (CrewAI)**.
 
-Terakhir diverifikasi versi framework: **Juli 2026**. Semua klaim versi di dalam file skill dicek lewat web search, bukan dari ingatan model — kalau kamu bicara dengan AI di masa depan dan sebuah versi terasa usang, itu wajar; tinggal minta AI itu untuk re-verify versi terbaru sebelum mengikuti angka spesifik.
+Dokumentasi ini didesain agar dapat dibaca secara instan oleh berbagai AI Coding Assistant (Claude Code, Antigravity, GitHub Copilot, Cursor, Windsurf, dsb.) secara efisien tanpa membuang-buang batas konteks token, sekaligus menjadi panduan praktis untuk Anda di mana saja dan kapan saja.
 
-## Struktur folder
+> [!IMPORTANT]
+> **Terakhir Diverifikasi: Juli 2026**
+> Semua acuan versi dalam dokumen ini telah divalidasi dengan rilis stabil terbaru melalui pencarian web waktu nyata (real-time web search), bukan dari memori statis AI model.
+
+---
+
+## 🗺️ Visualisasi Struktur & Integrasi
+
+Berikut adalah gambaran bagaimana konfigurasi agen di root repository mengarahkan AI untuk membaca instruksi granular di dalam folder `skills/` sesuai konteks file yang sedang dikerjakan:
+
+```mermaid
+graph TD
+    Root[Root Repo] --> AGENTS[AGENTS.md / GEMINI.md]
+    Root --> Templates[templates/]
+    Root --> Skills[skills/]
+
+    AGENTS -->|Mengarahkan sesuai ekstensi file| Skills
+    
+    Templates -->|Copy ke .github/| Copilot[copilot-instructions.md]
+    Templates -->|Copy ke .github/instructions/| TS[instructions-typescript.instructions.md]
+
+    Skills --> TS_React[typescript-react-nextjs/SKILL.md]
+    Skills --> Py_Backend[python-django-fastapi/SKILL.md]
+    Skills --> Node_DB[node-express-prisma/SKILL.md]
+    Skills --> Security[authentication-security/SKILL.md]
+    Skills --> DevOps[docker-devops/SKILL.md]
+    Skills --> AI_Eng[ai-engineering-crewai/SKILL.md]
+```
+
+---
+
+## 📁 Struktur Folder
 
 ```
 dev-skills/
-├── README.md                 ← file ini
-├── AGENTS.md                 ← entry point pendek, "peta" ke semua skill (taruh di root repo)
+├── README.md                 ← Panduan utama (file ini)
+├── AGENTS.md                 ← Entry point pendek ("peta" instruksi agen di root repo)
 ├── templates/
-│   ├── copilot-instructions.md              ← copy ke .github/copilot-instructions.md
-│   └── instructions-typescript.instructions.md  ← copy ke .github/instructions/typescript.instructions.md
+│   ├── copilot-instructions.md              ← Copy ke .github/copilot-instructions.md
+│   └── instructions-typescript.instructions.md  ← Copy ke .github/instructions/typescript.instructions.md
 └── skills/
-    ├── typescript-react-nextjs/SKILL.md
-    ├── python-django-fastapi/SKILL.md
-    ├── node-express-prisma/SKILL.md
-    ├── postgresql/SKILL.md
-    ├── docker-devops/SKILL.md
-    ├── ai-engineering-crewai/SKILL.md
-    ├── testing-quality/SKILL.md          ← Vitest/Playwright/pytest, Ruff/Biome/ESLint
-    ├── authentication-security/SKILL.md  ← Better Auth/Auth.js, JWT, OWASP checklist
-    ├── project-bootstrap/SKILL.md        ← perintah scaffold cepat untuk project baru
-    └── engineering-fundamentals/SKILL.md  ← git, PR template, code review, incident checklist
+    ├── typescript-react-nextjs/SKILL.md     ← Next.js 16.2, React 19.2, TypeScript
+    ├── python-django-fastapi/SKILL.md        ← Python 3.13, Django 5.2 LTS, FastAPI 0.139
+    ├── node-express-prisma/SKILL.md         ← Express, Prisma ORM v7 (WASM compiler)
+    ├── postgresql/SKILL.md                  ← Postgres 18, indexing, pooling
+    ├── docker-devops/SKILL.md               ← Multi-stage Docker, Alpine vs Slim, CI/CD
+    ├── ai-engineering-crewai/SKILL.md       ← Crew vs Flow, Pydantic state, AgentOps
+    ├── testing-quality/SKILL.md             ← Vitest, Playwright, pytest, Ruff
+    ├── authentication-security/SKILL.md     ← Better Auth, OWASP, Defense in Depth
+    ├── project-bootstrap/SKILL.md           ← CLI scaffold cepat untuk project baru
+    └── engineering-fundamentals/SKILL.md    ← Git conventional commits, PR template, incident
 ```
 
-Setiap `SKILL.md` berisi frontmatter `name` + `description` (format yang sudah dipakai Claude Skills, Copilot Agent Skills, dan beberapa agent lain), lalu isi: versi stabil terkini, pola yang direkomendasikan, jebakan umum (gotchas), dan hal yang harus dihindari. Ditulis padat — bukan tutorial, tapi checklist yang bisa langsung dibaca AI sebelum ngoding.
+Setiap file `SKILL.md` diawali dengan metadata *frontmatter* (`name` & `description`) yang didesain agar mudah diindeks secara dinamis oleh AI Agent.
 
-## Cara pakai di tiap tool
+---
 
-**Prinsip umum:** ada satu format terbuka yang sudah didukung hampir semua agent modern, yaitu **`AGENTS.md`** di root repo. GitHub Copilot coding agent, opencode, Codex, Cursor, Windsurf, Zed, Gemini CLI, dan VS Code semuanya membaca file ini secara native. Jadi strategi paling tahan lama: **satu `AGENTS.md` sebagai sumber kebenaran, lalu tool lain di-symlink ke situ** kalau memang butuh nama file berbeda.
+## 🛠️ Panduan Integrasi Alat (AI Agents)
 
-- **Claude Code / claude.ai (kamu, sekarang):** taruh folder `skills/` ini di `.claude/skills/` pada tiap repo (atau di `~/.claude/skills/` untuk berlaku global di semua project). Claude Code otomatis mendeteksi `SKILL.md` berdasarkan field `description`-nya.
-- **Antigravity (Google):** konvensinya `GEMINI.md`. Cara paling aman: buat `GEMINI.md` sebagai symlink ke `AGENTS.md` (`ln -s AGENTS.md GEMINI.md`) supaya tidak dobel maintenance. Antigravity dan tool berbasis Gemini juga makin banyak yang membaca `AGENTS.md` langsung — cek dokumentasi tool-mu saat ini karena konvensi ini masih berkembang cepat.
-- **opencode:** membaca `AGENTS.md` di root repo secara native — tidak perlu setup tambahan.
-- **GitHub Copilot (VS Code / Copilot coding agent):** membaca `AGENTS.md` **dan** `.github/copilot-instructions.md`. Tinggal copy `templates/copilot-instructions.md` ke `.github/copilot-instructions.md` di repo kamu — sudah jadi, tidak perlu ditulis ulang. Kalau mau granular per bahasa/folder, copy juga `templates/instructions-typescript.instructions.md` ke `.github/instructions/typescript.instructions.md` (duplikat untuk bahasa lain dengan `applyTo` pattern berbeda).
-- **Cursor / Windsurf / lainnya:** umumnya juga sudah bisa membaca `AGENTS.md`; kalau tool spesifikmu masih pakai format lama (`.cursorrules`, `.windsurfrules`), symlink saja ke `AGENTS.md`.
-- **Tool baru yang belum kamu coba:** cari dulu apakah dia mendukung `AGENTS.md` (kemungkinan besar iya, karena ini sudah jadi standar de-facto) sebelum bikin file konfigurasi baru.
+Strategi terbaik untuk menghindari redundansi adalah dengan menggunakan **`AGENTS.md` sebagai satu-satunya sumber kebenaran (single source of truth)**, kemudian membuat tautan simbolik (*symlink*) untuk alat yang membutuhkan nama file khusus.
 
-Cara setup tercepat di komputer baru:
+### 1. Claude Code / claude.ai
+Salin atau tautkan folder `skills/` ke direktori skill lokal:
+```bash
+ln -s ~/dev-skills/skills ~/my-project/.claude/skills
+```
+*Claude Code* secara otomatis mendeteksi kecocokan file berdasarkan `description` di dalam frontmatter.
+
+### 2. Antigravity (Google Gemini Agent)
+Antigravity menggunakan `GEMINI.md` di root project. Buat tautan simbolik langsung ke `AGENTS.md`:
+```bash
+ln -s AGENTS.md GEMINI.md
+```
+
+### 3. GitHub Copilot (VS Code / CLI)
+GitHub Copilot membaca `.github/copilot-instructions.md` secara otomatis.
+* Copy `templates/copilot-instructions.md` &rarr; `.github/copilot-instructions.md`
+* Copy `templates/instructions-typescript.instructions.md` &rarr; `.github/instructions/typescript.instructions.md` (untuk instruksi berbasis ekstensi file).
+
+### 4. Cursor / Windsurf
+Untuk editor berbasis aturan lokal, Anda cukup melakukan symlink `.cursorrules` atau `.windsurfrules` ke `AGENTS.md`:
+```bash
+ln -s AGENTS.md .cursorrules
+```
+
+---
+
+## ⚡ Setup Cepat di Mesin Baru
+
+Jalankan perintah ini di terminal Anda untuk mengkloning dan menghubungkan dokumentasi secara global:
 
 ```bash
-git clone <repo-tools-kamu> ~/dev-skills
-ln -s ~/dev-skills/AGENTS.md ~/my-project/AGENTS.md
-ln -s ~/dev-skills/skills ~/my-project/.claude/skills   # untuk Claude Code
-ln -s ~/dev-skills/AGENTS.md ~/my-project/GEMINI.md      # untuk Antigravity
+# Clone repository ke direktori home
+git clone https://github.com/ariefmavlana/mavl-skills.git ~/dev-skills
+
+# Masuk ke direktori project Anda, lalu buat symlink
+cd ~/my-project
+ln -s ~/dev-skills/AGENTS.md AGENTS.md
+ln -s ~/dev-skills/AGENTS.md GEMINI.md
+ln -s ~/dev-skills/skills .claude/skills
 ```
 
-Atau taruh `dev-skills/` sekali secara global (`~/dev-skills`) dan symlink per-project, supaya update sekali berlaku ke semua repo.
+---
 
-## Kenapa tidak menjejalkan semuanya ke satu file raksasa
+## ⚠️ Pemeliharaan Berkala
 
-Setiap AI agent membaca instruksi ini di **setiap** task — semakin panjang dan tidak relevan, semakin besar context yang terbuang dan semakin besar peluang instruksi penting "tenggelam". `AGENTS.md` sengaja dibuat pendek dan hanya menunjuk ke skill spesifik; detail per-teknologi baru dimuat saat memang relevan dengan file yang sedang dikerjakan.
-
-## Merawat pack ini supaya tetap "zero hallucinate"
-
-Versi framework berubah cepat (lihat catatan versi di tiap `SKILL.md`). Setiap 2–3 bulan, minta AI-mu: *"cek ulang versi stabil terbaru dari [framework] via web search, dan update bagian versi di SKILL.md ini kalau sudah berubah."* Jangan biarkan AI menebak versi dari ingatan — training data model selalu punya cutoff, sementara framework di stackmu (khususnya Next.js, Prisma, CrewAI) rilis versi baru tiap beberapa minggu.
+> [!TIP]
+> Ekosistem teknologi berkembang dengan sangat cepat. Lakukan audit mandiri setiap **2-3 bulan** dengan memerintahkan AI Anda: 
+> *"Cari versi rilis stabil terbaru dari [framework] lewat web search, lalu perbarui informasi versi di dalam file SKILL.md yang bersangkutan jika sudah usang."*
+> **Jangan pernah membiarkan AI menebak versi dari pengetahuannya sendiri.**
