@@ -1,0 +1,13 @@
+# Ignore the temporary mount folder
+mnt/
+
+# Ignore IDE / local tool settings
+.gemini/
+.antigravity/
+.antigravityignore
+.vscode/
+.idea/
+
+# OS specific files
+.DS_Store
+Thumbs.db
