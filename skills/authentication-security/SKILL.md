@@ -3,19 +3,19 @@ name: authentication-security
 description: Gunakan skill ini untuk implementasi autentikasi/otorisasi (login, session, JWT, OAuth) di Next.js/Express/FastAPI/Django, atau untuk security review umum (OWASP-style checklist, secret handling, rate limiting). Trigger untuk pertanyaan soal NextAuth/Auth.js/Better Auth, JWT vs session, atau hardening endpoint API.
 ---
 
-# 🔒 Authentication & Security
+# 🔒 *Authentication* & *Security*
 
-## 🚨 Peringatan Penting: Defense-in-Depth (Jangan Andalkan Middleware Saja!)
+## 🚨 Peringatan Penting: *Defense-in-Depth* (Jangan Andalkan *Middleware* Saja!)
 
 > [!CAUTION]
 > **Kerentanan Bypass Middleware (CVE-2025-29927)**
-> Proteksi session yang **hanya** mengandalkan middleware Next.js dapat di-bypass dengan memalsukan header `x-middleware-subrequest`. 
+> Proteksi sesi (*session*) yang **hanya** mengandalkan *middleware* pada *Next.js* dapat ditembus (*bypass*) dengan memalsukan header bernama `x-middleware-subrequest`.
 > 
-> **Aturan Wajib:** Selalu verifikasi otorisasi di layer data/route handler/server action itu sendiri (cek session di dalam Server Component/Route Handler/Server Action). Middleware/proxy hanya untuk redirect UX cepat (navigasi), bukan pertahanan data sensitif satu-satunya.
+> **Aturan Wajib:** Selalu lakukan verifikasi otorisasi di dalam komponen penerima data, yaitu *data layer*, *route handler*, atau *server action* itu sendiri. *Middleware* atau *proxy* hanya berfungsi untuk pengalihan navigasi antarmuka (*user experience redirect*), bukan sebagai benteng perlindungan data sensitif utama.
 
 ```mermaid
 graph TD
-    Client([Client Request]) --> Proxy["Next.js Proxy / middleware.ts (UX Redirection)"]
+    Client([Client Request]) --> Proxy["Next.js Proxy / proxy.ts (UX Redirection)"]
     Proxy -->|Pass| RouteHandler["Route Handler / Server Action (Edge / Node)"]
     
     subgraph Data Layer Protection
@@ -29,16 +29,21 @@ graph TD
 
 ---
 
-## 🔑 Pilihan Library Auth untuk Next.js (Juli 2026)
+## 🔑 Pustaka Autentikasi untuk *Next.js 16*
 
-*   **Better Auth:** Pilihan yang sangat direkomendasikan untuk **project baru** yang menginginkan kepemilikan data penuh (*self-hosted session*, invalidasi instan, konfigurasi terpadu di tingkat kode).
-*   **Auth.js v5 (NextAuth):** Tulis ulang besar-besaran dari v4 (menggunakan fungsi `auth()` terpadu menggantikan `getServerSession`, prefix env `AUTH_*`). Cocok untuk **migrasi codebase existing**.
-*   **Clerk:** Pilihan terbaik jika Anda mengutamakan *time-to-production* cepat dan ingin menyerahkan seluruh infrastruktur auth ke pihak ketiga terkelola.
+Berikut adalah opsi penanganan autentikasi yang direkomendasikan untuk ekosistem aplikasi modern:
 
-### Pola Auth.js v5 dengan Next.js 16 (Edge-Safe Setup)
+1.  **Better Auth:** Pilihan utama untuk proyek baru (*greenfield project*). Mendukung pengelolaan sesi mandiri (*self-hosted session*), penghapusan sesi instan (*instant session invalidation*), dan konfigurasi terintegrasi di tingkat kode.
+2.  **Auth.js v5 (NextAuth):** Sangat cocok untuk proses pembaruan kode lama (*legacy migration*). Menggunakan fungsi `auth()` terpadu untuk menggantikan fungsi `getServerSession` yang telah usang.
+3.  **Clerk:** Pilihan terbaik untuk mempercepat waktu rilis (*time-to-market*) tanpa perlu mengelola infrastruktur server autentikasi secara mandiri.
 
+### Penyiapan Aman pada Lingkungan *Edge-Safe* (Auth.js v5)
+
+Untuk menghindari kendala kompilasi pada lingkungan *edge-runtime*, pisahkan konfigurasi autentikasi menjadi berkas-berkas berikut:
+
+#### A. Konfigurasi Dasar (`auth.config.ts`)
 ```ts
-// auth.config.ts — HANYA yang edge-safe (providers, callbacks, pages)
+// Konfigurasi ini aman dijalankan di Edge runtime (hanya memuat provider dan callback)
 import type { NextAuthConfig } from "next-auth";
 import GitHub from "next-auth/providers/github";
 
@@ -48,8 +53,9 @@ export default {
 } satisfies NextAuthConfig;
 ```
 
+#### B. Konfigurasi Instansiasi Utama (`auth.ts`)
 ```ts
-// auth.ts — full config + adapter (Node runtime, TIDAK diimpor di proxy)
+// Konfigurasi lengkap dengan database adapter (berjalan di Node.js runtime)
 import NextAuth from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db";
@@ -62,8 +68,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 });
 ```
 
+#### C. Penjaga Gerbang Jaringan (`proxy.ts`)
 ```ts
-// proxy.ts (dulu middleware.ts) — import authConfig, BUKAN auth.ts
+// File proxy.ts (dahulu bernama middleware.ts) hanya boleh mengimpor authConfig dasar
 import NextAuth from "next-auth";
 import authConfig from "./auth.config";
 
@@ -71,45 +78,44 @@ export default NextAuth(authConfig).auth;
 export const config = { matcher: ["/dashboard/:path*"] };
 ```
 
-> [!NOTE]
-> Pemisahan file `auth.config.ts` dan `auth.ts` sengaja dilakukan karena database adapter (mis. Prisma) membutuhkan Node.js runtime API yang tidak tersedia di edge-runtime/middleware.
-
 ---
 
-## 📊 JWT (Stateless) vs Database Session (Stateful)
+## 📊 Perbandingan *JWT* (*Stateless*) vs *Database Session* (*Stateful*)
 
-| Parameter | JWT (Stateless) | Database Session (Stateful) |
+| Kriteria | *JWT* (*Stateless*) | *Database Session* (*Stateful*) |
 | :--- | :--- | :--- |
-| **Penyimpanan** | Client-side (Cookie/Local Storage) | Server-side (Database/Redis) |
-| **Performa** | Sangat cepat (tanpa round-trip DB) | Membutuhkan query DB setiap request |
-| **Invalidasi Sesi**| Sulit (harus menunggu token kedaluwarsa) | Instan dan mudah (hapus record di DB/Redis) |
-| **Usecase** | Deployment serverless / Edge | Dashboard admin, sistem finansial ketat |
+| **Lokasi Penyimpanan** | Sisi Klien (*Cookie* / *Local Storage*) | Sisi Server (*Database* / *Redis*) |
+| **Kecepatan Akses** | Sangat cepat (tanpa membutuhkan kueri basis data) | Lebih lambat (membutuhkan kueri basis data per *request*) |
+| **Invalidasi Sesi** | Sulit (harus menunggu token kedaluwarsa secara alami) | Instan (cukup menghapus data sesi pada server) |
+| **Kasus Penggunaan** | Layanan tanpa server (*serverless* / *edge runtime*) | Panel admin, sistem perbankan, dan data finansial |
 
 > [!TIP]
-> **Rekomendasi Hibrida:** Gunakan JWT dengan masa hidup pendek (*Access Token*) dikombinasikan dengan *Refresh Token* yang disimpan di database/Redis untuk kemudahan pencabutan sesi (*revoking sessions*).
+> **Arsitektur Hibrida:** Gunakan *Access Token* berbasis *JWT* dengan masa kedaluwarsa sangat pendek (misalnya 15 menit), dikombinasikan dengan *Refresh Token* terenkripsi yang disimpan di basis data untuk proses pencabutan sesi (*revoking sessions*) secara aman.
 
 ---
 
-## 🔒 Password & Kredensial Hashing
+## 🔒 Hardening Pengamanan Kredensial
 
-*   **Algoritma Kuat:** Gunakan algoritma khusus password hashing seperti `argon2` atau `bcrypt`. **Jangan pernah** menggunakan hash standar (`sha256`, `md5`) tanpa salt dan iterasi lambat.
-*   **Rate Limiting Khusus:** Terapkan rate limit yang ketat di endpoint `/login` dan `/reset-password` untuk mencegah serangan *brute force*.
-*   **Generic Error Messages:** Gunakan pesan error umum seperti *"Email atau password salah"* di endpoint login untuk mencegah *user enumeration* (menebak keberadaan email terdaftar).
-
----
-
-## 📝 Checklist Keamanan API (OWASP Guidelines)
-
-- [ ] **SQL Injection:** Selalu gunakan parameterized queries (Prisma `$queryRaw` tagged templates, Django ORM, prepared statements). Hindari string concatenation.
-- [ ] **Insecure Direct Object Reference (IDOR):** Selalu cek kepemilikan resource di server. Pastikan `resource.userId === currentUser.id` sebelum memproses data.
-- [ ] **Broken Access Control:** Lakukan pemeriksaan otorisasi di sisi server pada setiap request, bukan sekadar menyembunyikan tombol UI di sisi frontend.
-- [ ] **Security Misconfiguration:** CORS origin harus diatur secara eksplisit di environment produksi (jangan gunakan `*` jika menyertakan cookies/credentials). Matikan mode debug (`DEBUG = False` di Django).
-- [ ] **Sensitive Data Exposure:** Gunakan response models/serializers untuk menyaring output API. Jangan pernah mengembalikan mentah-mentah model database yang berisi hash password atau token internal.
+1.  **Algoritma Hashing Lambat:** Gunakan algoritma *password hashing* modern seperti `argon2id` atau `bcrypt`. Sangat dilarang menggunakan algoritma cepat seperti `sha256` atau `md5` karena rentan terhadap serangan kamus (*rainbow table attacks*).
+2.  **Batasan Laju Akses (*Rate Limiting*):** Terapkan batasan ketat pada *endpoint* `/api/auth/login` dan `/api/auth/reset-password` untuk menahan serangan tebakan kata sandi (*brute-force*).
+3.  **Pesan Kesalahan Umum (*Generic Errors*):** Kembalikan pesan yang tidak spesifik seperti *"Kredensial yang diberikan tidak valid"* demi mencegah eksploitasi pencarian nama pengguna (*user enumeration*).
 
 ---
 
-## ❌ Hal yang Harus Dihindari
+## 📝 Matriks Evaluasi Keamanan API (*OWASP Guidelines*)
 
-*   **Edge Adapters di Middleware:** Mengimpor file konfigurasi database di dalam middleware Next.js yang dapat merusak build pada Edge runtime.
-*   **Plaintext Secrets:** Memasukkan secret keys ke dalam file Git. Jika secret terlanjur masuk commit history, segera lakukan rotasi secret key tersebut.
-*   **NextAuth v4 Legacy Patterns:** Menyarankan penggunaan helper lawas seperti `getServerSession` untuk proyek Next.js 16 baru.
+| Kategori Ancaman | Deskripsi Risiko | Tindakan Pencegahan |
+| :--- | :--- | :--- |
+| **SQL Injection** | Penyisipan perintah SQL jahat melalui input teks pengguna. | Wajib menggunakan *parameterized queries* (seperti *Prisma* `$queryRaw` dengan *tagged templates*, *Django ORM*, atau *prepared statements*). |
+| **IDOR** | Akses langsung ke berkas milik pengguna lain dengan memodifikasi ID pada parameter. | Selalu lakukan validasi kepemilikan data di tingkat server (misalnya: `resource.owner_id === current_user.id`). |
+| **Broken Access Control** | Penjagaan hak akses yang hanya disembunyikan pada antarmuka pengguna (*UI client-side*). | Lakukan pengecekan otorisasi ketat di tingkat pemanggil database (*server-side handler*), bukan di visual tombol. |
+| **Security Misconfiguration** | Konfigurasi CORS yang terlalu terbuka atau mode pengujian aktif di server produksi. | Batasi domain asal (*CORS origin*) secara eksplisit dan pastikan status debug dinonaktifkan (`DEBUG = False` di Django). |
+| **Sensitive Data Exposure** | Kebocoran data rahasia seperti hash kata sandi akibat pemanggilan data secara mentah. | Gunakan kelas penyeleksi data (*response models* atau *serializers*) untuk menyaring data sebelum dikirim ke luar. |
+
+---
+
+## ❌ Hal yang Harus Dihindari dalam Autentikasi
+
+1.  **Impor Konektor Basis Data di Jaringan Luar:** Mengimpor adapter basis data langsung di dalam berkas *proxy.ts* (*middleware*) yang akan memicu kegagalan kompilasi pada *Edge runtime*.
+2.  **Menyimpan Kredensial Nyata pada Git:** Memasukkan kata sandi sistem, *API secrets*, atau *private keys* ke dalam repositori kode. Jika terlanjur, segera lakukan rotasi kunci rahasia (*secret rotation*).
+3.  **Penggunaan Helper Kedaluwarsa:** Menggunakan instruksi `getServerSession` bawaan *NextAuth* v4 pada proyek dengan arsitektur *Next.js 16* terbaru.

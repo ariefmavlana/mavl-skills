@@ -3,22 +3,24 @@ name: python-django-fastapi
 description: Gunakan skill ini untuk pekerjaan Python backend — membuat atau mengubah endpoint FastAPI, model/view Django, schema Pydantic, dependency injection, background task, autentikasi, tooling (uv/Ruff), atau memutuskan Django vs FastAPI untuk sebuah service baru.
 ---
 
-# 🐍 Python Backend — Django & FastAPI
+# 🐍 *Python Backend* — *Django* & *FastAPI*
 
-## 📅 Versi & Tooling Acuan (Juli 2026)
+## 📅 Versi & *Toolchain* Acuan (Juli 2026)
 
-*   **Python:** `3.13` / `3.14` Baseline (stabil untuk proyek baru)
-*   **FastAPI:** `0.139.0` (selalu pin range `>=0.139.x,<0.140.0`)
-*   **Django:** `5.2.16 LTS` Baseline
+1.  **Python:** `3.13` / `3.14` *Baseline* (Stabil untuk proyek baru)
+2.  **FastAPI:** `0.139.0` (Selalu kunci versi pada rentang `>=0.139.x,<0.140.0`)
+3.  **Django:** `5.2.16 LTS` *Baseline*
 
-### 🛠️ Standar Toolchain Modern
-Gunakan tool modern berbasis Rust untuk performa dan reproduktibilitas:
-*   **Package & Environment Manager:** `uv` (menggantikan kombinasi `pip`, `venv`, `poetry`, dan `pip-tools` secara terpadu).
-*   **Linter & Formatter:** `Ruff` (menggantikan `black`, `flake8`, `isort`, dan `pyupgrade` secara instan).
-*   **Type Checker:** `mypy` atau `pyright` untuk verifikasi tipe statis.
+### 🛠️ Standar Perkakas Pengembangan Modern
+
+Gunakan perkakas modern berbasis bahasa pemrograman *Rust* untuk menjamin performa tinggi dan reproduktibilitas:
+
+1.  **Package & Environment Manager:** Menggunakan `uv` (menggantikan kombinasi `pip`, `venv`, `poetry`, dan `pip-tools` secara terintegrasi).
+2.  **Linter & Formatter:** Menggunakan `Ruff` (menggantikan `black`, `flake8`, `isort`, dan `pyupgrade` secara instan).
+3.  **Type Checker:** Menggunakan `mypy` atau `pyright` untuk melakukan verifikasi tipe data statis.
 
 ```toml
-# pyproject.toml — Baseline Tooling
+# pyproject.toml — Baseline Tooling Configuration
 [tool.ruff]
 line-length = 100
 target-version = "py313"
@@ -33,21 +35,21 @@ python_version = "3.13"
 
 ---
 
-## 📊 Kapan Memilih Django vs FastAPI?
+## 📊 Kriteria Pemilihan: *Django* vs *FastAPI*
 
-| Fitur / Parameter | Django | FastAPI |
+| Fitur / Parameter | *Django* | *FastAPI* |
 | :--- | :--- | :--- |
-| **Arsitektur** | *Batteries Included* (Auth, Admin, ORM bawaan) | *Microframework* (Minimalis, modular) |
-| **Model Eksekusi** | Sinkron (Sync) default (dukungan async parsial) | Asinkron (Async/Await) Native |
-| **Validasi Data** | Django Forms / DRF Serializers | Pydantic v2 (Fast & Type-safe) |
-| **Cocok Untuk** | Aplikasi monolitik, admin panel berat, SaaS relasional | API murni, AI/LLM microservices, RAG, orkestrasi agent |
+| **Pola Arsitektur** | Menyediakan fitur lengkap langsung (*batteries included* seperti *Auth*, *Admin*, dan *ORM* bawaan) | Kerangka kerja mikro (*microframework* yang minimalis dan modular) |
+| **Model Eksekusi** | Sinkron (*sync*) secara default dengan dukungan asinkron parsial | Asinkron (*async* / *await*) secara bawaan (*native async*) |
+| **Validasi Data** | Menggunakan *Django Forms* atau *DRF Serializers* | Menggunakan *Pydantic v2* (*fast & type-safe*) |
+| **Kasus Penggunaan** | Aplikasi monolitik, panel admin kompleks, aplikasi *SaaS* relasional | Layanan *API* murni, layanan mikro (*microservices*), alur kerja agen (*agentic workflow*) |
 
 > [!TIP]
-> **Rekomendasi:** Default ke **FastAPI** jika Anda membuat layanan AI-heavy (mis. agentic workflow, streaming token LLM, microservices). Gunakan **Django** (atau **Django Ninja** untuk sintaks mirip FastAPI di atas Django ORM) jika memerlukan panel admin dan manajemen relasi data kompleks secara instan.
+> **Rekomendasi Pemilihan:** Gunakan *FastAPI* apabila Anda membangun layanan berbasis kecerdasan buatan (*AI-heavy services* seperti *streaming token* LLM atau orkestrasi agen). Gunakan *Django* (atau *Django Ninja* untuk sintaksis mirip *FastAPI* di atas *Django ORM*) apabila Anda membutuhkan panel admin dan manajemen relasi data kompleks secara instan.
 
 ---
 
-## 📁 Struktur Proyek FastAPI yang Direkomendasikan
+## 📁 Struktur Proyek *FastAPI* yang Direkomendasikan
 
 ```
 app/
@@ -68,7 +70,7 @@ app/
 
 ---
 
-## 💡 Pola FastAPI Terbaik
+## 💡 Pola Implementasi *FastAPI* yang Terstandardisasi
 
 ```python
 from fastapi import FastAPI, Depends
@@ -78,43 +80,29 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Buka pool koneksi DB, load model AI ke RAM, dsb.
+    # Startup: Menginisialisasi pool koneksi DB dan memuat model AI ke memori
     yield
-    # Shutdown: Tutup koneksi secara bersih
-
-app = FastAPI(lifespan=lifespan)
-
-class ItemCreate(BaseModel):
-    name: str
-    price: float
-
-@app.post("/items", response_model=ItemRead, status_code=201)
-async def create_item(
-    item: ItemCreate,
-    session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_user),
-):
-    # Logika bisnis diletakkan di service layer
-    return await item_service.create(session, item, owner=current_user)
+    # Shutdown: Menutup seluruh koneksi database secara bersih
 ```
 
-> [!IMPORTANT]
-> *   **Response Model:** Selalu definisikan `response_model` untuk mencegah kebocoran data sensitif (seperti password hash atau status internal) ke publik.
-> *   **SQLAlchemy 2.0 Async:** Gunakan tipe data `Mapped[...]` dan `mapped_column()` untuk deklarasi model. Lakukan query menggunakan `select()` asinkron secara konsisten.
-> *   **Depends Injection:** Gunakan `Depends()` untuk injeksi database session dan token authentication.
+### Panduan Penulisan Kode *FastAPI*
+
+1.  **Response Model:** Selalu definisikan parameter `response_model` pada dekorator rute untuk mencegah kebocoran data sensitif (seperti hash kata sandi atau status internal) ke publik.
+2.  **SQLAlchemy 2.0 Async:** Gunakan tipe data `Mapped[...]` dan `mapped_column()` secara ketat untuk deklarasi model basis data. Lakukan kueri menggunakan metode `select()` asinkron secara konsisten.
+3.  **Depends Injection:** Gunakan fungsi `Depends()` untuk melakukan injeksi dependensi sesi database (*database session*) dan token autentikasi (*token authentication*).
 
 ---
 
-## 📝 Praktik Terbaik Django (SAK EP / ERP Standard)
+## 📝 Praktik Terbaik *Django* (Standar ERP / SAK EP 2025)
 
-*   **Zero N+1 Queries:** Selalu sertakan `select_related` (FK/OneToOne) atau `prefetch_related` (M2M/Reverse FK) pada query relasional. Batasi query maksimal **10** per request.
-*   **Atomic Transactions:** Gunakan `@transaction.atomic` di tingkat service layer untuk memastikan operasi database multi-tabel bersifat atomik.
-*   **Safe Migrations:** Tinjau kembali file migrasi sebelum melakukan apply. Untuk data migrations, buat script python khusus, jangan gunakan data fixtures JSON.
+1.  **Zero N+1 Queries:** Selalu sertakan metode `select_related` (untuk hubungan satu-ke-satu atau kunci asing) atau `prefetch_related` (untuk hubungan banyak-ke-banyak atau kunci asing terbalik) pada kueri relasional. Batasi kueri maksimal **10** pemanggilan per permintaan HTTP (*HTTP request*).
+2.  **Atomic Transactions:** Terapkan dekorator `@transaction.atomic` di tingkat lapisan layanan (*service layer*) untuk menjamin integritas transaksi multi-tabel basis data secara atomik.
+3.  **Safe Migrations:** Lakukan peninjauan ulang berkas migrasi basis data sebelum dieksekusi di server produksi. Untuk migrasi data (*data migrations*), buatlah skrip pemrosesan Python khusus dan hindari penggunaan berkas mentah *JSON*.
 
 ---
 
-## ❌ Hal yang Harus Dihindari
+## ❌ Hal yang Harus Dihindari dalam Pengembangan Backend Python
 
-*   **Blocking Event Loop:** Menggunakan library database/HTTP sinkron di dalam handler `async def` FastAPI. Hal ini akan mengunci seluruh event loop single-thread.
-*   **Vague Business Logic inside Routes:** Menumpuk seluruh logika bisnis di dalam route handler. Route handler hanya bertugas menerima request, memanggil service layer, dan mengembalikan response.
-*   **Requirements.txt manual:** Menginstal package secara manual tanpa file lock yang presisi. Selalu gunakan `uv pip compile` atau `uv.lock`.
+*   **Blocking Event Loop:** Menggunakan pustaka basis data atau pemanggil HTTP sinkron di dalam penangan asinkron `async def` *FastAPI* yang dapat mengunci seluruh alur eksekusi thread tunggal (*single-thread event loop*).
+*   **Vague Business Logic inside Routes:** Menumpuk seluruh logika bisnis di dalam penangan rute (*route handler*). Penangan rute hanya bertugas menerima permintaan, memverifikasi parameter, memanggil lapisan layanan (*service layer*), dan mengembalikan respon.
+*   **Requirements.txt manual:** Menginstal paket (*packages*) secara manual tanpa berkas pengunci versi (*file lock*) yang presisi. Selalu gunakan perintah `uv pip compile` atau berkas `uv.lock`.

@@ -3,86 +3,74 @@ name: engineering-fundamentals
 description: Gunakan skill ini untuk hal-hal lintas-stack — git workflow & commit convention, PR template, checklist code review, incident/rollback checklist, dan checklist keamanan dasar. Trigger untuk task yang tidak spesifik ke satu framework, atau sebagai lapisan tambahan di atas skill spesifik-teknologi.
 ---
 
-# Engineering Fundamentals
+# 🏛️ Fondasi Rekayasa Kode (*Engineering Fundamentals*)
 
-## Git workflow
+## 📦 Alur Kerja Kontrol Versi (*Git Workflow*)
 
-- **Conventional Commits**: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `perf:`, `ci:`, `build:` — memudahkan changelog otomatis (semantic-release, dsb) dan memahami histori tanpa buka diff.
-  ```
-  feat(auth): tambah login lewat Google OAuth
-  fix(prisma): perbaiki connection pool exhaustion di serverless
-  refactor(api): pisahkan business logic dari route handler
-  ```
-- **Branch naming**: `feature/`, `fix/`, `chore/` + deskripsi singkat kebab-case (`feature/user-auth-flow`).
-- Commit kecil dan fokus satu perubahan logis — jangan campur refactor besar dengan fitur baru di commit yang sama, ini menyulitkan review dan revert.
-- **Rebase vs merge**: rebase branch fitur ke `main` terbaru sebelum membuka PR (histori bersih, konflik diselesaikan lebih awal); **squash merge** saat PR di-merge ke `main` supaya histori linear dan mudah di-`bisect` kalau ada regresi. Jangan rebase branch yang sudah dibagikan/di-push ke orang lain tanpa koordinasi — itu mengubah histori dan bikin kolaborator lain konflik.
-- **Semantic Versioning** (`MAJOR.MINOR.PATCH`) untuk package/library yang dipublikasikan: MAJOR untuk breaking change, MINOR untuk fitur baru yang backward-compatible, PATCH untuk bug fix.
-- Jangan pernah commit `.env`, credential, private key — pastikan `.gitignore` sudah benar **sebelum** commit pertama sebuah project, bukan setelah.
+1.  **Conventional Commits:** Gunakan format pesan komitmen yang terstandardisasi (seperti `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, dan `ci:`) untuk mempermudah pembuatan catatan rilis (*changelog*) otomatis dan pelacakan riwayat kode.
+    ```
+    feat(auth): tambah login lewat Google OAuth
+    fix(prisma): perbaiki connection pool exhaustion di serverless
+    refactor(api): pisahkan business logic dari route handler
+    ```
+2.  **Branch Naming:** Format nama cabang (*branch*) wajib menggunakan awalan kategori diikuti deskripsi singkat dengan gaya penulisan *kebab-case* (misalnya `feature/user-auth-flow` atau `fix/connection-leak`).
+3.  **Komitmen Fokus & Terisolasi:** Setiap komitmen (*commit*) wajib berisi satu perubahan logis tunggal yang terisolasi. Jangan pernah menggabungkan penataan ulang kode (*refactoring*) skala besar dengan penambahan fitur baru dalam satu komitmen yang sama demi mempermudah tinjauan dan pengembalian versi (*revert*).
+4.  **Rebase dan Squash Merge:** Lakukan penyelarasan cabang (*rebase*) ke cabang utama (`main`) sebelum mengajukan permintaan tarik (*pull request* / PR). Gunakan penggabungan rangkum (*squash merge*) saat menyatukan PR ke cabang utama agar riwayat komitmen tetap bersih dan mudah dilacak jika terjadi regresi.
+5.  **Semantic Versioning:** Gunakan standar penomoran versi `MAJOR.MINOR.PATCH` untuk pustaka (*library*) yang dirilis. Kenaikan *MAJOR* untuk perubahan yang merusak (*breaking changes*), *MINOR* untuk fitur baru yang kompatibel, dan *PATCH* untuk perbaikan bug.
 
-## Template Pull Request
+---
+
+## 📋 Templat Pengajuan Kode (*Pull Request Template*)
 
 ```markdown
-## Ringkasan
-<!-- Apa yang berubah dan kenapa -->
+## Ringkasan Perubahan
+<!-- Penjelasan mengenai apa yang diubah dan alasan logis di baliknya -->
 
-## Jenis perubahan
-- [ ] Fitur baru
-- [ ] Bug fix
-- [ ] Breaking change
-- [ ] Perubahan dokumentasi/tooling saja
+## Jenis Perubahan
+- Fitur baru (Penambahan kapabilitas sistem)
+- Perbaikan Bug (Penyelesaian masalah fungsional)
+- Breaking Change (Perubahan yang merusak kompatibilitas mundur)
+- Pemeliharaan (Pembaruan dokumentasi atau perkakas pendukung)
 
-## Cara test
-<!-- Langkah untuk reviewer memverifikasi perubahan -->
+## Prosedur Pengujian
+<!-- Langkah mendetail bagi peninjau untuk memverifikasi fungsionalitas kode -->
 
-## Checklist
-- [ ] Test sudah ditambah/diperbarui dan lulus
-- [ ] Tidak ada `console.log`/`print` debug tertinggal
-- [ ] Migration (kalau ada) sudah direview dan reversible
-- [ ] Tidak ada secret/credential ter-commit
+## Daftar Periksa Mandiri
+- Seluruh pengujian unit telah ditambahkan dan dinyatakan lulus
+- Tidak ada baris kode pelacak debug (console.log / print) yang tertinggal
+- Skrip migrasi database (jika ada) telah ditinjau dan bersifat reversible
+- Tidak ada kredensial atau variabel rahasia yang terikut di dalam repositori
 ```
 
-## Code review checklist
+---
 
-Sebelum minta review, sebelum approve PR orang lain, atau sebelum AI menyerahkan hasil kerja — cek:
+## 🔍 Daftar Tinjau Kode (*Code Review Checklist*)
 
-- Tidak ada `console.log`/`print`/debug statement tertinggal.
-- Error ditangani eksplisit (tidak ada `catch (e) {}` kosong atau `except: pass` yang menelan error diam-diam).
-- Tidak ada credential/secret hardcoded di mana pun, termasuk di test fixture.
-- Nama variabel/fungsi jelas menggambarkan maksud, bukan `data`, `temp`, `x2` untuk hal yang penting.
-- Perubahan schema database disertai migration yang reversible dan sudah dipikirkan dampaknya ke data existing (lihat `skills/postgresql/SKILL.md`).
-- Tidak ada dead code atau kode yang di-comment-out "untuk jaga-jaga" — hapus, git history sudah menyimpan versi lama.
-- Dependency baru benar-benar dibutuhkan — jangan tambah library besar untuk fungsi yang bisa ditulis dalam beberapa baris.
-- Perubahan yang menyentuh endpoint publik: sudah dicek terhadap checklist keamanan (lihat `skills/authentication-security/SKILL.md`)?
-- PR berukuran wajar untuk direview (idealnya di bawah ~400 baris diff) — PR raksasa lebih sering di-approve tanpa dibaca benar-benar daripada direview cermat.
+Sebelum mengajukan tinjauan kode atau menyetujui pekerjaan tim, verifikasi poin-poin berikut:
 
-## Incident & rollback checklist
+1.  **Bebas dari Pelacak Debug:** Pastikan tidak ada fungsi cetak debug seperti `console.log()` atau `print()` yang tertinggal di lingkungan produksi.
+2.  **Penanganan Error Eksplisit:** Seluruh pengecualian (*exceptions*) harus ditangkap dan dikelola secara eksplisit. Dilarang keras menggunakan blok kosong seperti `catch (e) {}` atau `except: pass` yang menyembunyikan kesalahan sistem.
+3.  **Keamanan Data Rahasia:** Verifikasi tidak ada kunci rahasia (*secret keys*) yang ditulis keras (*hardcoded*) pada berkas program atau data uji simulasi (*test fixture*).
+4.  **Kejelasan Identitas:** Nama variabel dan fungsi harus deskriptif menggambarkan kegunaannya. Hindari nama abstrak seperti `data`, `temp`, atau `x2` untuk entitas bisnis utama.
+5.  **Kepatuhan Skema Database:** Seluruh migrasi basis data wajib menyertakan skrip pembatalan (*rollback*) dan telah dievaluasi dampaknya terhadap performa tabel berukuran besar.
+6.  **Efisiensi Dependensi:** Tambahkan dependensi pustaka eksternal hanya jika benar-benar dibutuhkan. Jangan mengimpor pustaka besar untuk fungsi sederhana yang bisa ditulis sendiri dengan mudah.
 
-Ketika production bermasalah:
+---
 
-1. **Stabilkan dulu, analisis belakangan** — kalau ada rollback yang jelas aman (deploy sebelumnya diketahui baik), lakukan itu dulu sebelum debugging mendalam di production.
-2. Cek dashboard observability (error rate, latency, resource usage) sebelum menebak root cause — jangan mulai mengubah kode secara acak di production untuk "coba-coba".
-3. Komunikasikan status ke stakeholder (tim/user) secepat mungkin, bahkan sebelum akar masalah ditemukan — "sedang investigasi, update dalam 15 menit" lebih baik daripada diam.
-4. Setelah stabil, tulis **post-mortem blameless**: kronologi kejadian, dampak, akar masalah, dan tindakan pencegahan konkret — fokus pada perbaikan sistem/proses, bukan mencari siapa yang salah.
-5. Migration/deploy database yang destruktif harus punya rencana rollback yang sudah dipikirkan **sebelum** dijalankan, bukan setelah masalah terjadi.
+## 🚨 Penanganan Insiden & Rollback (*Incident Management*)
 
-## Testing & tooling
+Jika terjadi kegagalan sistem pada server produksi, ikuti protokol berikut secara berurutan:
 
-Detail lengkap strategi testing dan tooling kualitas kode (Vitest, Playwright, pytest, Ruff, Biome/ESLint) ada di `skills/testing-quality/SKILL.md` — jangan duplikasi di sini, rujuk ke sana.
+1.  **Stabilkan Dahulu, Analisis Belakangan:** Prioritaskan langkah pengembalian ke versi stabil sebelumnya (*rollback*) untuk mengamankan layanan pengguna sebelum memulai proses pencarian akar masalah (*root cause analysis*).
+2.  **Analisis Berbasis Data:** Manfaatkan dashboard observabilitas (seperti grafik tingkat kesalahan, latensi, dan penggunaan sumber daya) untuk mengidentifikasi anomali. Hindari melakukan spekulasi perubahan kode secara acak di server produksi.
+3.  **Komunikasi Proaktif:** Laporkan status insiden kepada para pemangku kepentingan (*stakeholders*) sesegera mungkin sejak investigasi dimulai.
+4.  **Evaluasi Pasca Insiden:** Setelah sistem kembali normal, buat laporan evaluasi (*post-mortem*) secara objektif tanpa mencari kesalahan individu. Fokuskan evaluasi pada peningkatan ketahanan sistem dan prosedur pencegahan jangka panjang.
 
-## Security checklist dasar
+---
 
-(Untuk detail lebih dalam soal auth Next.js, JWT vs session, dan checklist OWASP lengkap, lihat `skills/authentication-security/SKILL.md`.)
+## 🔒 Prinsip Dasar Pengamanan Jaringan
 
-- Validasi & sanitasi semua input dari luar (form, query param, body request, bahkan header) — jangan percaya apa pun dari client.
-- Parameterized query selalu, tidak pernah string concatenation untuk SQL.
-- Autentikasi & otorisasi dicek di **server**, tidak pernah hanya disembunyikan di UI.
-- Rate limiting di endpoint publik, terutama endpoint auth dan endpoint yang memanggil LLM.
-- Secret & API key selalu lewat environment variable/secret manager — kalau terlanjur ter-commit, anggap bocor dan **rotate**, jangan cuma hapus dari commit terbaru.
-- CORS dikonfigurasi eksplisit origin yang diizinkan di production.
-
-## Hindari
-
-- Commit message generik seperti "update" atau "fix bug" tanpa konteks.
-- Menulis test yang hanya untuk mengejar angka coverage tanpa memverifikasi behavior nyata.
-- Menyimpan checklist ini hanya di kepala — jadikan template PR/CI check supaya konsisten walau capek atau terburu-buru.
-- Rollback tanpa rencana yang jelas untuk migration database yang sudah menyentuh data production.
+1.  **Sanitasi Input Tanpa Kecuali:** Lakukan verifikasi dan pembersihan (*sanitization*) pada seluruh parameter masukan (seperti kolom formulir, parameter kueri, isi permintaan, dan tajuk/headers). Jangan pernah mempercayai data dari sisi klien.
+2.  **Kueri Terparameterisasi:** Gunakan metode kueri terparameterisasi (*parameterized queries*) untuk semua akses basis data untuk menutup celah serangan *SQL injection*.
+3.  **Otorisasi Sisi Server:** Seluruh pembatasan hak akses wajib diverifikasi di sisi server. Jangan hanya mengandalkan penyembunyian tombol atau menu di sisi antarmuka pengguna (*user interface*).
+4.  **Batasan Laju Akses (*Rate Limiting*):** Sematkan pembatas laju request (*rate limiter*) pada rute-rute sensitif (seperti rute autentikasi dan pemanggilan *large language models*) untuk menghindari eksploitasi dan pembengkakan biaya API.

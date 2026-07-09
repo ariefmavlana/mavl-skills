@@ -3,79 +3,54 @@ name: testing-quality
 description: Gunakan skill ini saat menulis test (unit/integration/E2E) atau mengonfigurasi tooling kualitas kode (linter, formatter, type checker) untuk stack TypeScript/React/Next.js maupun Python/Django/FastAPI. Trigger untuk pertanyaan seputar Vitest, Playwright, pytest, Ruff, ESLint/Biome, atau strategi coverage.
 ---
 
-# Testing & Code Quality Tooling
+# 🧪 *Testing* & *Code Quality Tooling*
 
-## Stack testing yang direkomendasikan (per Juli 2026)
+## 📅 Perkakas Pengujian yang Direkomendasikan (Juli 2026)
 
-**Frontend/Node (TypeScript):**
-- **Vitest** untuk unit test & component test — pilihan default untuk project baru, cepat, API mirip Jest (migrasi dari Jest relatif mudah), terintegrasi native dengan konfigurasi Vite/Next.js.
-- **Playwright** untuk E2E test (browser asli, cross-browser: Chromium/Firefox/WebKit) — pilihan default untuk test yang benar-benar butuh browser sungguhan (login flow, checkout flow, dsb).
-- **@testing-library/react** dikombinasikan dengan Vitest untuk component test yang query DOM seperti cara user berinteraksi (`getByRole`, `getByText`), bukan lewat implementation detail (class name, internal state).
-- **Jest** masih valid untuk project existing yang sudah settle di dalamnya — tidak perlu migrasi paksa kalau tidak ada masalah nyata, tapi project baru sebaiknya mulai dari Vitest.
+### 1. Ekosistem Frontend & Node.js (*TypeScript*)
+*   **Vitest:** Menjadi pilihan utama (*default*) untuk pengujian unit (*unit test*) dan komponen (*component test*) pada proyek baru. Memiliki performa tinggi dan kompatibilitas API yang selaras dengan *Jest* serta terintegrasi langsung dengan konfigurasi *Vite* dan *Next.js*.
+*   **Playwright:** Digunakan secara khusus untuk pengujian ujung-ke-ujung (*end-to-end* / E2E) pada peramban asli (*Chromium*, *Firefox*, dan *WebKit*). Wajib digunakan untuk memverifikasi alur kerja krusial seperti proses masuk (*login flow*) atau pembayaran (*checkout flow*).
+*   **@testing-library/react:** Digunakan bersama *Vitest* untuk berinteraksi langsung dengan *DOM* menggunakan metode penyaringan yang mirip dengan interaksi pengguna asli (seperti `getByRole` atau `getByText`), bukan berbasis detail implementasi seperti nama kelas (*class name*) atau status internal (*internal state*).
 
-**Python:**
-- **pytest** sebagai test runner utama (bukan `unittest` bawaan) — lebih ringkas, fixture system lebih fleksibel, plugin ecosystem luas (`pytest-asyncio`, `pytest-django`, `pytest-cov`).
-- **httpx.AsyncClient** untuk test endpoint FastAPI async (bukan `TestClient` sinkron lama kalau endpoint-nya async).
+### 2. Ekosistem Python
+*   **pytest:** Menjadi pelaksana pengujian (*test runner*) utama menggantikan pustaka bawaan `unittest`. Menyediakan sistem *fixture* yang dinamis serta ekosistem *plugin* yang luas seperti `pytest-asyncio`, `pytest-django`, dan `pytest-cov`.
+*   **httpx.AsyncClient:** Digunakan secara khusus untuk melakukan pengujian *endpoint* asinkron pada *FastAPI*. Hindari penggunaan `TestClient` sinkron apabila rute yang diuji dideklarasikan sebagai fungsi asinkron (`async def`).
 
-## Linting & formatting
+---
 
-**TypeScript/JavaScript:**
-- **ESLint + Prettier** tetap kombinasi paling matang dan paling luas didukung tooling (termasuk Copilot/`applyTo` instructions VS Code) — pilihan aman default.
-- **Biome** (Rust-based, satu binary untuk lint + format) adalah alternatif yang jauh lebih cepat dan konfigurasinya lebih sederhana — cocok untuk project baru yang mau setup minimal, terutama kalau juga memakai Bun. Kalau project sudah besar dengan banyak plugin ESLint custom, migrasi ke Biome perlu dicek dulu apakah semua rule yang dipakai sudah tersedia paritasnya.
-- Jangan sarankan setup manual `.eslintrc` + `.prettierrc` terpisah tanpa alasan kalau tim sudah nyaman dengan salah satu dari dua opsi di atas — pilih satu, jangan campur keduanya untuk hal yang sama.
+## ✍️ Standar Kerapian Kode (*Linting & Formatting*)
 
-**Python:**
-- **Ruff** menggantikan kombinasi `black` + `flake8` + `isort` — satu binary Rust yang jauh lebih cepat, satu file konfigurasi (`pyproject.toml`). Ini pilihan default untuk project baru.
-- **mypy** atau **pyright** untuk static type checking — Ruff tidak menggantikan type checker, keduanya saling melengkapi (Ruff untuk style/lint, mypy/pyright untuk type correctness).
+### 1. TypeScript & JavaScript
+1.  **ESLint & Prettier:** Tetap menjadi kombinasi paling matang dan didukung luas oleh ekosistem perkakas editor kode. Menjadi rekomendasi utama untuk konsistensi tim.
+2.  **Biome:** Alternatif perkakas berbasis bahasa *Rust* yang menyatukan peran *linter* dan *formatter* ke dalam satu biner (*single binary*). Sangat direkomendasikan untuk proyek baru dengan waktu konfigurasi minimal.
+3.  **Satu Sumber Kebenaran:** Wajib memilih salah satu dari konfigurasi di atas. Dilarang keras mencampuradukkan *ESLint* dan *Biome* untuk tujuan pemeriksaan yang sama guna menghindari konflik konfigurasi.
 
-## Package manager
+### 2. Python
+1.  **Ruff:** Menggantikan peran `black`, `flake8`, dan `isort` sekaligus menggunakan satu berkas konfigurasi `pyproject.toml`. Menjadi standar utama untuk proyek baru karena kecepatannya.
+2.  **Static Type Checker:** Gunakan `mypy` atau `pyright` secara berdampingan dengan *Ruff*. Perlu dipahami bahwa *Ruff* hanya mendeteksi gaya penulisan dan kesalahan sintaksis, sedangkan validasi kebenaran tipe data (*type correctness*) tetap dikelola oleh pemindai tipe statis (*static type checker*).
 
-- **Node**: `pnpm` adalah pilihan default yang wajar (disk-efficient lewat content-addressable store, strict dependency resolution yang mencegah "phantom dependency"); `npm` tetap valid dan paling universal kalau tim/CI butuh setup paling sederhana tanpa tool tambahan; `bun` layak dipertimbangkan untuk project yang juga mau memakai bun sebagai runtime & test runner sekaligus (setup lebih minimal, tapi ekosistemnya belum se-matang npm/pnpm untuk semua edge case).
-- **Python**: `uv` adalah pilihan default 2026 — menggantikan kombinasi `pip` + `venv` + `poetry`, resolusi dependency jauh lebih cepat, dan `uv.lock` memastikan build reproducible.
+---
 
-## Strategi testing yang direkomendasikan
+## 📦 Pengelola Paket (*Package Manager*)
 
-- Piramida testing: banyak **unit test** cepat & terisolasi, lebih sedikit **integration test** (menyentuh DB/service asli atau test container), sedikit **E2E test** (paling mahal & rapuh, tapi paling mendekati pengalaman user nyata).
-- Test harus **deterministic** — hindari test yang bergantung pada waktu wall-clock asli (mock/freeze waktu), urutan eksekusi test lain, atau network call ke service eksternal asli tanpa mock/stub.
-- Backend: gunakan database test terpisah, atau transaction rollback per test untuk isolasi cepat tanpa recreate schema tiap kali.
-- **Coverage adalah sinyal, bukan tujuan** — 100% coverage dengan assertion lemah (`expect(result).toBeDefined()`) tidak lebih berguna dari coverage 70% dengan assertion yang benar-benar memverifikasi behavior yang diharapkan.
-- Untuk sistem AI/agentic (CrewAI dkk): pisahkan test **struktur output** (schema Pydantic valid, field wajib ada) dari test **kualitas konten** — struktur harus selalu bisa di-assert deterministic; kualitas konten LLM sulit exact-match, gunakan pendekatan lain (rubric evaluation, LLM-as-judge dengan ambang batas, atau spot-check manual) dan jangan campur keduanya dalam satu assertion yang sama.
+1.  **Node.js:** Gunakan `pnpm` secara bawaan karena efisiensi penyimpanan binarinya (*content-addressable store*) serta resolusi dependensi yang ketat untuk mencegah dependensi siluman (*phantom dependencies*). Alternatif seperti `bun` dapat digunakan jika ingin menyatukan *runtime* dan *test runner*.
+2.  **Python:** Gunakan `uv` sebagai pengelola paket utama. Memiliki kecepatan resolusi dependensi yang sangat tinggi serta menghasilkan berkas kunci `uv.lock` untuk menjamin build yang konsisten (*reproducible build*).
 
-## Contoh konfigurasi baseline
+---
 
-```json
-// vitest.config.ts (ringkas)
-{
-  "test": {
-    "environment": "jsdom",
-    "coverage": { "provider": "v8", "reporter": ["text", "html"] }
-  }
-}
-```
+## 🎯 Strategi Pengujian yang Efektif
 
-```toml
-# pyproject.toml
-[tool.pytest.ini_options]
-asyncio_mode = "auto"
-testpaths = ["tests"]
+1.  **Distribusi Piramida Pengujian:** Prioritaskan jumlah pengujian unit (*unit test*) yang cepat dan terisolasi, diikuti dengan pengujian integrasi (*integration test* dengan basis data lokal), dan batasi pengujian E2E hanya untuk skenario transaksi utama karena biaya eksekusinya yang mahal.
+2.  **Pengujian Deterministik:** Pastikan hasil pengujian bersifat konsisten (*deterministic*). Hindari pengujian yang bergantung pada waktu sistem saat ini (gunakan pembekuan waktu atau *mock/freeze time*), urutan eksekusi berkas lain, atau pemanggilan API eksternal secara langsung tanpa menggunakan simulasi (*mock/stub*).
+3.  **Isolasi Database:** Untuk pengujian backend, gunakan basis data pengujian terpisah atau terapkan mekanisme pembatalan transaksi (*transaction rollback*) pada akhir setiap fungsi pengujian untuk menghindari kebutuhan pembuatan skema berulang.
+4.  **Kualitas Assertions:** Jangan mengejar nilai persentase cakupan kode (*code coverage*) dengan menulis pengujian yang lemah (seperti hanya menggunakan `expect(result).toBeDefined()`). Fokuskan pengujian untuk memverifikasi perilaku sistem (*behavior*) yang diharapkan.
+5.  **Pengujian Sistem Multi-Agen (AI):** Pisahkan pengujian struktur luaran (memverifikasi validitas skema *Pydantic*) dengan pengujian kualitas teks hasil generasi LLM (gunakan metode *LLM-as-judge* atau evaluasi berbasis rubrik). Jangan satukan kedua pemeriksaan ini dalam satu fungsi asertif (*assertion*) yang sama.
 
-[tool.ruff]
-line-length = 100
-target-version = "py313"
+---
 
-[tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
-```
+## ❌ Hal yang Harus Dihindari dalam Pengujian
 
-## Jebakan umum
-
-- Menulis test yang mock terlalu dalam sehingga sebenarnya hanya menguji mock-nya sendiri, bukan behavior kode asli.
-- E2E test yang flaky karena tidak menunggu elemen/state dengan benar (pakai `waitFor`/auto-waiting Playwright, bukan `sleep`/timeout tetap).
-- Menjalankan test suite besar secara sequential di CI padahal bisa di-paralelkan (Vitest/pytest-xdist/Playwright semuanya mendukung parallel run) — CI yang lambat mengurangi frekuensi orang menjalankannya.
-- Mencampur ESLint dan Biome di project yang sama untuk lint tujuan yang sama — pilih satu sumber kebenaran linting.
-
-## Hindari
-
-- Menyarankan `unittest` bawaan Python untuk project baru tanpa alasan kuat — pytest lebih ergonomis dan lebih luas dipakai komunitas modern.
-- Menyarankan Jest untuk project TypeScript baru tanpa mempertimbangkan Vitest terlebih dulu.
-- Assertion generik (`toBeTruthy()`, `assert result`) untuk hal yang seharusnya diverifikasi dengan nilai spesifik.
+*   **Penyusunan Mock Terlalu Dalam:** Menulis kode simulasi (*mocking*) yang terlalu kompleks sehingga pengujian hanya menguji kode simulasi itu sendiri, bukan logika aplikasi aslinya.
+*   **Pengujian E2E yang Flaky:** Menulis pengujian E2E tanpa penanganan waktu tunggu elemen yang dinamis. Gunakan fitur *auto-waiting* bawaan *Playwright*, hindari penggunaan jeda waktu tetap (*sleep/timeout*).
+*   **Eksekusi Berurutan pada CI:** Menjalankan kumpulan pengujian (*test suite*) besar secara sekuensial pada server *CI/CD*. Aktifkan eksekusi paralel (*parallel run*) menggunakan fitur bawaan *Vitest* atau *pytest-xdist* untuk meminimalkan waktu tunggu.
+*   **Asersi Generik:** Menggunakan asersi tidak spesifik seperti `toBeTruthy()` pada variabel yang seharusnya bisa diverifikasi nilainya secara presisi.

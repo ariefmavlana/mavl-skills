@@ -3,18 +3,17 @@ name: docker-devops
 description: Gunakan skill ini untuk membuat/mengoptimasi Dockerfile, docker-compose, pipeline CI/CD, atau konfigurasi deployment untuk aplikasi fullstack (Next.js, FastAPI, Django, Express, Postgres).
 ---
 
-# Docker & DevOps
+# 🐳 *Docker* & *DevOps*
 
-## Prinsip Dockerfile
+## 🏛️ Prinsip Penulisan *Dockerfile* yang Efisien
 
-- Selalu **multi-stage build**: stage `build` (install dependency, compile) terpisah dari stage `runtime` (hanya artifact + dependency production) — image final harus sekecil mungkin.
-- Gunakan base image `-slim` atau `-alpine` untuk runtime (`node:24-slim`, `python:3.13-slim-bookworm`), tapi hati-hati dengan `alpine` untuk Python — beberapa package native (mis. yang butuh compile C extension) lebih mudah lewat `-slim` (Debian-based) daripada `musl` (Alpine) karena masalah kompatibilitas binary.
-- Copy `package.json`/`requirements.txt`/`pyproject.toml` **sebelum** copy seluruh source code, supaya Docker layer cache dependency tidak invalidate setiap kali ada perubahan kode.
-- Jalankan sebagai **non-root user** di production image (`USER node`/`USER appuser`), jangan biarkan container jalan sebagai root.
-- Set `NODE_ENV=production`/`ENV=production` secara eksplisit di stage runtime.
+1.  **Multi-Stage Build:** Pisahkan tahap kompilasi (*build stage* seperti menginstal dependensi dan melakukan kompilasi) dari tahap eksekusi (*runtime stage* yang hanya memuat *artifacts* dan dependensi produksi). Image akhir wajib dibuat sekecil mungkin demi keamanan dan kecepatan distribusi.
+2.  **Pemilihan Base Image:** Gunakan citra dasar (*base image*) versi `-slim` atau `-alpine` (misalnya `node:24-slim` atau `python:3.13-slim-bookworm`). Gunakan citra berbasis Debian (*Debian-based*) seperti `-slim` apabila aplikasi Python membutuhkan kompilasi ekstensi C (*C extension compile*), karena citra berbasis Alpine (*Alpine-based*) sering memicu masalah ketidakcocokan biner pustaka *musl*.
+3.  **Docker Layer Caching:** Salin berkas definisi paket (seperti `package.json`, `pnpm-lock.yaml`, atau `pyproject.toml`) **sebelum** menyalin seluruh kode sumber program. Langkah ini memastikan tembolok lapisan Docker (*Docker layer cache*) untuk dependensi tidak menjadi tidak valid (*invalidated*) setiap kali ada perubahan baris kode.
+4.  **Non-Root User:** Selalu jalankan kontainer menggunakan akun pengguna tanpa hak akses administrator (*non-root user* seperti `USER node` atau `USER appuser`) di lingkungan produksi demi meminimalkan celah eskalasi hak akses.
+5.  **Environment Variables:** Setel variabel lingkungan `NODE_ENV=production` atau `ENV=production` secara eksplisit pada tahap eksekusi (*runtime stage*).
 
-Contoh pola multi-stage untuk Next.js:
-
+### Contoh Pola Multi-Stage untuk *Next.js 16* (`output: "standalone"`)
 ```dockerfile
 FROM node:24-slim AS deps
 WORKDIR /app
@@ -38,10 +37,7 @@ EXPOSE 3000
 CMD ["node", "server.js"]
 ```
 
-(Gunakan `output: "standalone"` di `next.config.ts` supaya image hanya berisi file yang benar-benar dibutuhkan.)
-
-Contoh pola untuk FastAPI:
-
+### Contoh Pola untuk *FastAPI*
 ```dockerfile
 FROM python:3.13-slim AS base
 WORKDIR /app
@@ -54,48 +50,43 @@ EXPOSE 8000
 CMD ["uv", "run", "fastapi", "run", "app/main.py", "--port", "8000"]
 ```
 
-## Docker Compose untuk dev
+---
 
-- Definisikan service database dengan **named volume**, bukan bind mount ke folder data Postgres — bind mount data Postgres rawan masalah permission lintas OS.
-- Gunakan `healthcheck` di service database, dan `depends_on: condition: service_healthy` di service yang bergantung padanya — jangan cuma `depends_on` biasa yang cuma menunggu container start, bukan menunggu database siap menerima koneksi.
-- Pisahkan `docker-compose.yml` (baseline) dan `docker-compose.override.yml`/`docker-compose.dev.yml` untuk override khusus development (hot reload, port exposed, dsb) — jangan campur config dev dan prod di satu file.
-- Simpan secret lewat `.env` file yang di-gitignore, referensikan lewat `env_file:`/`${VAR}` — jangan hardcode credential di `docker-compose.yml` yang di-commit.
+## 🛠️ Penggunaan *Docker Compose* untuk Lingkungan Pengembangan
 
-## CI/CD
+1.  **Named Volume untuk Database:** Selalu kaitkan direktori data basis data menggunakan volume bernama (*named volume*), bukan menggunakan pengaitan langsung (*bind mount*) ke folder lokal sistem operasi induk. Langkah ini untuk menghindari kendala hak akses berkas (*file permissions*) lintas sistem operasi.
+2.  **Verifikasi Kesiapan Layanan:** Sematkan blok pengujian kesehatan (*healthcheck*) pada kontainer basis data. Gunakan parameter `depends_on: condition: service_healthy` pada layanan yang bergantung padanya agar kontainer aplikasi hanya berjalan saat database benar-benar telah siap menerima koneksi.
+3.  **Pemisahan Berkas Konfigurasi:** Pisahkan berkas utama `docker-compose.yml` (sebagai basis umum) dengan berkas `docker-compose.override.yml` untuk lingkungan pengembangan lokal (misalnya untuk fitur *hot-reload* atau pembukaan port).
+4.  **Manajemen Variabel Rahasia:** Simpan data rahasia (*secrets*) di dalam berkas `.env` lokal yang didaftarkan pada `.gitignore`. Panggil variabel tersebut melalui parameter `env_file` atau sintaksis `${VAR}` di dalam berkas komposisi Docker.
 
-- Urutan pipeline yang wajar: lint → type-check → unit test → build → integration test (kalau ada) → build image → push → deploy. Gagal di tahap awal harus menghentikan pipeline lebih cepat (fail-fast) supaya tidak buang waktu build image untuk kode yang linting-nya saja gagal.
-- Cache dependency (`node_modules`, pip/uv cache, Docker layer cache) di CI untuk mempercepat build berulang.
-- Jangan pernah menaruh secret production di file config yang ter-commit — gunakan secret manager platform CI (GitHub Actions secrets, dsb).
-- Tag image dengan git SHA (bukan hanya `latest`) supaya rollback ke versi spesifik selalu bisa dilakukan.
+---
 
-## Observability & health check
+## 🚀 Standar Alur Kerja *CI/CD*
 
-- Setiap service HTTP harus punya endpoint `/health` (liveness — proses hidup) dan idealnya `/ready` (readiness — siap terima traffic, mis. koneksi DB sudah terbentuk) yang terpisah. Load balancer/orchestrator pakai ini untuk tahu kapan mengarahkan/menghentikan traffic ke instance tertentu.
-- Structured logging (JSON, bukan teks bebas) supaya bisa di-parse otomatis oleh log aggregator (Loki, CloudWatch, Datadog) — sertakan `request_id`/`trace_id` di setiap log entry supaya satu request bisa ditelusuri lintas service.
-- Untuk sistem yang memanggil LLM (CrewAI dkk), observability lebih krusial dari layanan CRUD biasa — hubungkan ke tracing tool (Langfuse/AgentOps/OpenTelemetry) sebelum ship ke production, karena debugging agent yang gagal tanpa trace nyaris mustahil.
-- Resource limit (`mem_limit`, `cpus` di Compose; `resources.limits` di Kubernetes) harus diset eksplisit di production — container tanpa limit bisa menghabiskan resource host dan menjatuhkan service lain.
+1.  **Strategi Gagal Cepat (*Fail-Fast*):** Urutkan langkah pipa pekerjaan (*pipeline*) dengan runutan: *lint* ➔ *type-check* ➔ *unit test* ➔ *build image* ➔ *integration test* ➔ *push* ➔ *deploy*. Hentikan pipa pekerjaan sesegera mungkin pada tahap awal apabila terjadi kegagalan untuk menghemat waktu kompilasi.
+2.  **Caching Dependensi:** Aktifkan penyimpanan tembolok (*caching*) untuk direktori dependensi dan tembolok lapisan Docker (*Docker layer cache*) pada mesin pelaksana *CI/CD* untuk mempercepat eksekusi build berkala.
+3.  **Pemberian Label Versi Eksplisit:** Berikan tag citra menggunakan identitas komitmen Git (*git SHA*), bukan hanya menggunakan tag `latest`. Hal ini krusial agar proses pengembalian versi (*rollback*) ke kondisi spesifik dapat dilakukan secara presisi jika terjadi malafungsi sistem.
 
-## Secrets management
+---
 
-- Development: `.env` file (gitignored) + `env_file:` di Compose.
-- Production: **secret manager terkelola** (AWS Secrets Manager, GCP Secret Manager, Doppler, Vault) atau secret store platform (GitHub Actions secrets, Kubernetes Secrets terenkripsi) — jangan taruh secret production di environment variable plaintext dalam file yang ter-commit di mana pun.
-- Rotasi secret harus memungkinkan tanpa rebuild image — inject saat runtime, bukan di-bake ke dalam image saat build.
+## 📈 Pemantauan Kesehatan Aplikasi (*Observability & Health Checks*)
 
-## Orkestrasi di luar Compose (kapan naik level)
+1.  **Endpoint Pemantauan Khusus:** Sediakan antarmuka `/health` (*liveness* untuk mendeteksi proses hidup) dan `/ready` (*readiness* untuk mendeteksi kesiapan koneksi eksternal seperti basis data) yang terpisah.
+2.  **Structured Logging:** Format log keluaran aplikasi dalam bentuk objek *JSON* (*structured logging*) agar dapat dipindai secara otomatis oleh pengumpul log (*log aggregator*) seperti *Loki* atau *Datadog*. Sertakan ID jejak (*trace_id* atau *request_id*) pada setiap baris log untuk mempermudah pelacakan transaksi lintas layanan mikro.
+3.  **Batasan Sumber Daya Kontainer:** Selalu deklarasikan batasan kapasitas memori dan CPU (*resource limit*) secara eksplisit di lingkungan produksi menggunakan parameter `mem_limit` atau `cpus` untuk mencegah satu kontainer menghabiskan seluruh sumber daya server induk (*host*).
 
-- Docker Compose cukup untuk single-host deployment, project kecil-menengah, dan semua kebutuhan development.
-- Naik ke **Kubernetes** kalau memang butuh: multi-node scaling otomatis, rolling deployment/rollback yang lebih canggih daripada `docker compose up`, atau organisasi sudah punya platform K8s yang mapan. Jangan mulai dengan Kubernetes untuk project baru/tim kecil hanya karena "standar industri" — kompleksitas operasionalnya nyata dan sering tidak sepadan di bawah skala tertentu.
-- Alternatif yang lebih ringan dari K8s untuk banyak use case fullstack modern: platform managed seperti Railway, Fly.io, Render, atau Vercel (untuk Next.js) — pertimbangkan ini dulu sebelum lompat ke K8s kalau tim tidak punya kebutuhan orkestrasi kompleks.
+---
 
-## Jebakan umum
+## 🔑 Manajemen Data Rahasia (*Secrets Management*)
 
-- Copy seluruh source code sebelum install dependency → cache layer selalu invalidate, build jadi lambat setiap kali ada perubahan kode sekecil apa pun.
-- Container database di-restart tanpa named volume → data hilang.
-- Menjalankan `docker compose up` di production sama persis dengan setup dev (tanpa resource limit, tanpa restart policy `unless-stopped`/`always`).
-- Image final masih membawa dev dependency (devDependencies, compiler, build tool) — cek ukuran image, harusnya jauh lebih kecil dari image builder stage.
+1.  **Produksi:** Gunakan layanan pengelola data rahasia terkelola (*managed secret manager* seperti *AWS Secrets Manager* atau *Doppler*) untuk menyuntikkan kredensial secara aman. Jangan pernah menyimpan data rahasia produksi dalam variabel lingkungan berupa teks biasa (*plaintext*) di repositori kode.
+2.  **Injeksi Runtime:** Pastikan proses rotasi kunci rahasia (*secret rotation*) dapat dilakukan tanpa perlu membangun ulang citra kontainer (*rebuild image*). Suntikkan kredensial saat waktu eksekusi kontainer dimulai (*runtime injection*).
 
-## Hindari
+---
 
-- `latest` tag untuk base image production tanpa pin versi spesifik — ini bikin build tidak reproducible.
-- Menjalankan proses sebagai root di container production tanpa alasan kuat.
-- `ADD` untuk copy file lokal biasa — pakai `COPY`, simpan `ADD` hanya untuk kasus spesifik (extract tar, fetch URL) yang memang butuh fiturnya.
+## ❌ Hal yang Harus Dihindari dalam DevOps
+
+*   **Penyalinan Kode Sebelum Dependensi:** Melakukan perintah `COPY . .` sebelum menginstal dependensi yang menyebabkan tembolok lapisan Docker selalu menjadi tidak valid pada setiap modifikasi kecil berkas program.
+*   **Kehilangan Data Akibat Bind Mount:** Mengaktifkan *bind mount* langsung dari folder lokal ke dalam kontainer database di server produksi tanpa penanganan volume terisolasi.
+*   **Mengabaikan Hak Akses Administrator:** Membiarkan proses aplikasi berjalan di dalam kontainer produksi menggunakan hak akses `root`.
+*   **Penggunaan Perintah ADD untuk Penyalinan Biasa:** Menggunakan instruksi `ADD` untuk tugas penyalinan file lokal sederhana. Gunakan instruksi `COPY` secara konsisten, dan simpan `ADD` hanya untuk kasus ekstraksi berkas arsip atau penarikan URL eksternal secara instan.

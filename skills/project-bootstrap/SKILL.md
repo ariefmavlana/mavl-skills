@@ -3,11 +3,16 @@ name: project-bootstrap
 description: Gunakan skill ini saat memulai project baru dari nol — scaffolding Next.js/FastAPI/Express/Prisma, setup monorepo, struktur folder awal, atau daftar perintah cepat untuk inisialisasi stack fullstack + AI engineering. Trigger untuk permintaan seperti "buatkan project baru", "setup awal", atau "scaffold repo".
 ---
 
-# Project Bootstrap — Quick Start
+# 🚀 Inisialisasi Proyek (*Project Bootstrap*)
 
-Skill ini adalah "resep cepat" untuk memulai project baru dengan stack yang sudah ditentukan di `AGENTS.md`. Tujuannya supaya setiap project baru mulai dari baseline yang konsisten (tooling, struktur folder, konfigurasi) tanpa perlu mengulang keputusan yang sama tiap kali.
+Dokumen ini menyediakan panduan cepat (*quick start guide*) untuk menginisialisasi proyek baru dengan tumpukan teknologi (*tech stack*) yang disepakati pada berkas `AGENTS.md`. Tujuannya adalah memastikan setiap proyek baru memiliki fondasi (*baseline*) yang seragam sejak hari pertama.
 
-## Frontend — Next.js baru
+---
+
+## 💻 Langkah Inisialisasi Tumpukan Teknologi
+
+### 1. Inisialisasi Frontend (*Next.js*)
+Jalankan perintah berikut untuk menginisialisasi proyek *Next.js 16* baru dengan tipe data ketat, *Tailwind CSS*, dan perkakas pengujian terintegrasi:
 
 ```bash
 pnpm create next-app@latest my-app --typescript --tailwind --eslint --app --src-dir --import-alias "@/*"
@@ -17,9 +22,13 @@ pnpm add -D vitest @testing-library/react @testing-library/jest-dom jsdom
 pnpm add -D @playwright/test && pnpm exec playwright install
 ```
 
-Setelah scaffold: cek `next.config.ts` sudah `output: "standalone"` (kalau target deploy Docker), pastikan `tsconfig.json` sudah `strict: true` (default create-next-app modern sudah begini, tapi verifikasi).
+> [!IMPORTANT]
+> **Verifikasi Berkas Konfigurasi:**
+> 1. Pastikan berkas `next.config.ts` telah menyertakan parameter `output: "standalone"` jika citra kontainer (*container image*) akan didistribusikan menggunakan Docker.
+> 2. Verifikasi berkas `tsconfig.json` telah mengaktifkan parameter `"strict": true`.
 
-## Backend — FastAPI baru
+### 2. Inisialisasi Python Backend (*FastAPI*)
+Jalankan perintah berikut untuk menginisialisasi proyek *FastAPI* menggunakan pengelola paket *uv*:
 
 ```bash
 mkdir my-api && cd my-api
@@ -28,14 +37,8 @@ uv add fastapi "uvicorn[standard]" pydantic-settings sqlalchemy asyncpg alembic
 uv add --dev pytest pytest-asyncio httpx ruff mypy
 ```
 
-Struktur awal (lihat detail lengkap di `skills/python-django-fastapi/SKILL.md`):
-```
-app/{main.py,api/,models/,schemas/,services/,core/}
-tests/
-pyproject.toml
-```
-
-## Backend — Express + Prisma baru
+### 3. Inisialisasi Node.js Backend (*Express & Prisma*)
+Jalankan perintah berikut untuk membuat proyek *Express* dengan *Prisma v7*:
 
 ```bash
 mkdir my-service && cd my-service
@@ -45,12 +48,16 @@ pnpm add -D typescript tsx @types/express @types/node vitest
 pnpm exec prisma init --datasource-provider postgresql
 ```
 
-Setelah `prisma init`: tambahkan `prisma.config.ts` (driver adapter, lihat `skills/node-express-prisma/SKILL.md`), definisikan schema, lalu `pnpm exec prisma migrate dev --name init`.
+> [!NOTE]
+> Setelah inisialisasi selesai, wajib membuat berkas `prisma.config.ts` untuk mengonfigurasi penggerak database (*driver adapter*) secara eksternal sebelum menjalankan proses migrasi basis data pertama.
 
-## Database — Docker Compose untuk dev
+---
+
+## 🐳 Konfigurasi *Docker Compose* untuk Pengembangan Lokal
+
+Gunakan struktur berkas `docker-compose.yml` berikut sebagai standar pengembangan lokal yang aman:
 
 ```yaml
-# docker-compose.yml
 services:
   db:
     image: postgres:18-alpine
@@ -70,43 +77,35 @@ volumes:
   db_data:
 ```
 
-```bash
-docker compose up -d
-```
+---
 
-## Monorepo (kalau frontend + backend + AI service jadi satu repo)
+## 🏛️ Arsitektur Monorepo (*Monorepo Setup*)
 
-- **pnpm workspaces** (`pnpm-workspace.yaml`) cukup untuk kebanyakan kasus fullstack tanpa perlu Turborepo/Nx kalau jumlah package masih sedikit (2-5 package).
-- Naik ke **Turborepo** begitu build/test antar package mulai lambat dan butuh caching lintas package, atau tim sudah lebih dari beberapa orang yang sering kerja paralel di package berbeda.
-- Struktur wajar:
-  ```
-  apps/
-    web/          # Next.js
-    api/          # FastAPI atau Express
-  packages/
-    ui/           # shared component (kalau ada)
-    config/       # shared eslint/tsconfig config
-  ```
+1.  **Penggunaan pnpm workspaces:** Untuk proyek skala kecil hingga menengah (memiliki 2 hingga 5 modul), gunakan konfigurasi *pnpm workspaces* melalui berkas `pnpm-workspace.yaml` untuk mengelola repositori mono (*monorepo*) secara terpusat.
+2.  **Transisi ke Turborepo / Nx:** Lakukan migrasi ke *Turborepo* atau *Nx* hanya jika waktu kompilasi antar modul mulai lambat dan membutuhkan sistem penyimpanan tembolok (*build caching*) yang kompleks.
+3.  **Struktur Repositori Standar:**
+    ```
+    apps/
+      web/          # Aplikasi Next.js
+      api/          # Layanan API FastAPI atau Express
+    packages/
+      ui/           # Komponen antarmuka bersama (shared components)
+      config/       # Konfigurasi linter dan tsconfig bersama
+    ```
 
-## AI Engineering — project CrewAI baru
+---
 
-```bash
-uv add crewai crewai-tools
-crewai create crew my_crew   # scaffold via CrewAI CLI kalau tersedia di versi yang dipakai
-```
+## 📋 Daftar Periksa Hari Pertama Proyek (*Bootstrap Checklist*)
 
-Cek `skills/ai-engineering-crewai/SKILL.md` untuk struktur `agents.yaml`/`tasks.yaml` dan pola Flow production.
+1.  **Inisialisasi Git:** Jalankan perintah `git init` dan pastikan berkas `.gitignore` telah menyertakan direktori sensitif (seperti `node_modules`, `.env`, `__pycache__`, dan berkas hasil kompilasi) sebelum melakukan komitmen (*commit*) pertama.
+2.  **Penerapan Linter & Formatter:** Konfigurasikan aturan kerapian kode (*linter/formatter*) sejak awal proyek untuk menghindari utang teknis penataan ulang kode di masa mendatang.
+3.  **Integrasi AGENTS.md:** Buat tautan simbolis (*symlink*) atau salin berkas `AGENTS.md` ke root repositori agar asisten kecerdasan buatan (*AI assistant*) langsung mengenali aturan tumpukan teknologi yang digunakan.
+4.  **Konfigurasi CI Awal:** Bangun konfigurasi integrasi kontinu (*CI pipeline*) minimal untuk menjalankan pemeriksaan sintaksis dan pengujian unit pada setiap pengajuan kode baru.
 
-## Checklist "hari pertama" project baru
+---
 
-1. Inisialisasi git, tambahkan `.gitignore` yang benar (node_modules, `.env`, `__pycache__`, `generated/`) **sebelum** commit pertama.
-2. Setup linter/formatter/type-checker (lihat `skills/testing-quality/SKILL.md`) sejak commit pertama — jauh lebih murah daripada menerapkannya belakangan ke codebase yang sudah besar.
-3. Tambahkan `AGENTS.md` (symlink ke skill pack ini) supaya AI assistant apa pun langsung punya konteks stack dan preferensi.
-4. Setup CI minimal (lint + type-check + test) sebelum menambah fitur pertama — bukan sesudahnya.
-5. `README.md` project berisi minimal: cara install, cara jalankan dev, cara jalankan test, environment variable yang dibutuhkan (tanpa value asli, cukup nama + contoh format).
+## ❌ Hal yang Harus Dihindari saat Memulai Proyek
 
-## Hindari
-
-- Menunda setup linter/CI "sampai project lebih matang" — utang tooling ini semakin mahal dibayar semakin besar codebase-nya.
-- Memilih Turborepo/Nx di awal untuk monorepo kecil yang sebenarnya cukup dengan pnpm workspaces biasa.
-- Commit pertama tanpa `.gitignore` yang benar — risiko `node_modules`/`.env` ter-commit sebelum sempat diperbaiki.
+*   **Menunda Konfigurasi CI/CD:** Mengabaikan pembuatan skrip integrasi kontinu (*CI*) dengan dalih proyek masih dalam fase awal.
+*   **Monorepo Kompleks di Awal:** Menggunakan arsitektur *Turborepo* sejak awal untuk tim kecil yang sebenarnya cukup dikelola oleh *workspaces* biasa.
+*   **Mengabaikan Berkas gitignore:** Melakukan komitmen (*commit*) kode pertama kali tanpa memverifikasi pengabaian berkas rahasia seperti `.env`, yang memicu kebocoran data penting ke repositori publik.

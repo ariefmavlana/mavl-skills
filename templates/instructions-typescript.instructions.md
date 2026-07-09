@@ -1,19 +1,16 @@
 <!--
-Cara pakai: copy ke `.github/instructions/typescript.instructions.md`.
-Field `applyTo` membuat instruksi ini HANYA berlaku untuk file yang cocok
-dengan glob pattern-nya — Copilot mendukung banyak file granular seperti ini
-sekaligus, tidak saling menimpa selama pattern-nya tidak identik.
-Duplikat file ini untuk bahasa lain, mis. python.instructions.md dengan
-applyTo: "**/*.py"
+Cara pakai: Copy berkas ini ke `.github/instructions/typescript.instructions.md`.
+Properti `applyTo` membuat instruksi ini HANYA berlaku untuk berkas yang cocok dengan pola pencarian glob.
 -->
 ---
 applyTo: "**/*.ts,**/*.tsx"
 ---
 
-Ikuti `skills/typescript-react-nextjs/SKILL.md` dan `skills/testing-quality/SKILL.md` di root repo untuk semua kode TypeScript/React/Next.js.
+Ikuti panduan pada berkas `skills/typescript-react-nextjs/SKILL.md` dan `skills/testing-quality/SKILL.md` di root repositori ini untuk semua pengembangan kode *TypeScript*, *React*, dan *Next.js*.
 
-Poin kritis yang paling sering dilupakan:
-- `cookies()`, `headers()`, `params`, `searchParams` di Next.js App Router semuanya **async** — selalu `await`.
-- Nama file middleware sekarang `proxy.ts`, bukan `middleware.ts` (Next.js 16).
-- `strict: true` di tsconfig tidak boleh dimatikan; jangan gunakan `any` untuk workaround error type.
-- Validasi input eksternal (form, API response) dengan Zod, bukan `as Type`.
+## 🔑 Aturan Kritis yang Wajib Diperhatikan
+
+*   **Fungsi Asinkron App Router:** Pemanggilan fungsi `cookies()`, `headers()`, `params`, dan `searchParams` pada *Next.js App Router* bersifat asinkron (wajib menyertakan perintah `await`).
+*   **Batas Jaringan Baru:** Nama berkas penyaring jaringan (*middleware*) kini wajib menggunakan nama `proxy.ts`, bukan lagi `middleware.ts`.
+*   **Tipe Data Ketat (*Strict Type Checking*):** Parameter `"strict": true` pada berkas `tsconfig.json` dilarang keras dinonaktifkan. Jangan pernah menggunakan tipe data `any` sebagai jalan pintas (*workaround*) penyelesaian galat tipe data.
+*   **Validasi Masukan Luar:** Selalu lakukan verifikasi data masuk (seperti data formulir atau respon *API*) menggunakan pustaka *Zod*. Hindari penggunaan paksa tipe data (*type assertion* seperti `as Type`).
