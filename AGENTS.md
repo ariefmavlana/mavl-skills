@@ -58,6 +58,10 @@ Bacalah file panduan berikut yang relevan sebelum menulis kode:
 | **Bootstrap** | [skills/project-bootstrap/SKILL.md](file:///d:/MAVLANA/SOURCE/CODE/mavl-skills/skills/project-bootstrap/SKILL.md) | Inisialisasi cepat proyek baru, *pnpm workspaces*, *uv init* |
 | **Process** | [skills/engineering-fundamentals/SKILL.md](file:///d:/MAVLANA/SOURCE/CODE/mavl-skills/skills/engineering-fundamentals/SKILL.md) | *Conventional Commits*, *PR templates*, *post-mortems* |
 | **Docs** | [skills/documentations/SKILL.md](file:///d:/MAVLANA/SOURCE/CODE/mavl-skills/skills/documentations/SKILL.md) | *Corporate-grade technical documentation* standards, *italics* for English terms |
+| **Orchestration** | [skills/shared-score/SKILL.md](file:///d:/MAVLANA/SOURCE/CODE/mavl-skills/skills/shared-score/SKILL.md) | *Single source of truth* untuk keputusan task lintas *agent* |
+| **Orchestration** | [skills/brief-format/SKILL.md](file:///d:/MAVLANA/SOURCE/CODE/mavl-skills/skills/brief-format/SKILL.md) | Standardisasi template brief LEAD untuk tim *agentic* |
+| **Orchestration** | [skills/taste-corpus/SKILL.md](file:///d:/MAVLANA/SOURCE/CODE/mavl-skills/skills/taste-corpus/SKILL.md) | Kalibrasi *taste* & konvensi khusus *orkestrator* |
+| **Orchestration** | [skills/thermo-nuclear-review/SKILL.md](file:///d:/MAVLANA/SOURCE/CODE/mavl-skills/skills/thermo-nuclear-review/SKILL.md) | Mode audit ketat 3 lapis untuk rilis/merge besar |
 
 ---
 
