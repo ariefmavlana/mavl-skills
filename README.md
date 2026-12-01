@@ -13,7 +13,7 @@
 ```
 mavl-skills/
 ├── CLAUDE.md            → ~/.claude/CLAUDE.md      aturan global (peran, disiplin, keamanan, verifikasi, hemat token)
-├── settings.json        → ~/.claude/settings.json  model, proteksi secret, konfirmasi perintah berbahaya, plugin
+├── settings.json        → ~/.claude/settings.json  model, proteksi secret, konfirmasi perintah berbahaya, plugin, atribusi AI dimatikan
 ├── agents/              → ~/.claude/agents/        subagent orkestrasi
 │   ├── coder.md              implementasi sesuai brief (Sonnet)
 │   ├── reviewer.md           audit fidelity, correctness, taste (Sonnet)

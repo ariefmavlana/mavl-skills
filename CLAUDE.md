@@ -34,6 +34,7 @@ Tugas kecil (satu file, perubahan jelas) dikerjakan langsung tanpa subagent; del
 - **Branch:** `<type>/<deskripsi-kebab-case>`, opsional dengan ID tiket (`feature/PROJ-123-user-auth`). Type: `feature`, `fix`, `hotfix`, `chore`, `docs`, `refactor`, `test`, `release`. Dilarang awalan `claude/`, nama AI/tool, nama orang, hash, atau timestamp acak.
 - Kalau tool atau app membuat branch dengan nama di luar format itu, rename (`git branch -m <nama-baku>`) sebelum push atau membuka PR.
 - Commit memakai Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`, `ci:`). Commit dan push hanya bila diminta.
+- Kontributor hanya manusia: jangan menambahkan `Co-Authored-By` Claude/AI, "Generated with Claude Code", atau atribusi AI lain di commit, PR, issue, rilis, maupun dokumen (dikunci juga lewat `attribution` di `settings.json`).
 
 ## Keamanan dan ketahanan
 - Jangan membaca, menampilkan, atau meng-commit secret (`.env*`, key, token, kredensial). Pakai environment variable dan jaga `.env.example` tetap terbarui.
