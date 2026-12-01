@@ -37,7 +37,7 @@ mavl-skills/
 Prasyarat: Claude Code sudah terpasang dan `git` tersedia.
 
 > [!WARNING]
-> Perintah di bawah **menimpa** `~/.claude/CLAUDE.md` dan `~/.claude/settings.json`. Kalau file itu sudah ada (misalnya berisi API key, model, atau theme khusus device), backup dulu, salin hanya `agents/` dan `skills/`, lalu minta Claude: *"Gabungkan `~/mavl-skills/settings.json` ke `~/.claude/settings.json`: pertahankan nilai yang sudah ada, gabungkan daftar `permissions`, dan tambahkan `enabledPlugins` yang belum ada."*
+> Perintah di bawah **menimpa** `~/.claude/CLAUDE.md` dan `~/.claude/settings.json`. Kalau file itu sudah ada (misalnya berisi API key, model, atau theme khusus device), backup dulu, salin hanya `agents/` dan `skills/`, lalu minta Claude: *"Gabungkan `~/mavl-skills/settings.json` ke `~/.claude/settings.json`: pertahankan nilai yang sudah ada, gabungkan daftar `permissions`, dan tambahkan `enabledPlugins` serta `extraKnownMarketplaces` yang belum ada."*
 
 ### Windows (PowerShell)
 
@@ -107,8 +107,27 @@ Jalankan di root proyek; pilihan tersimpan di `.claude/settings.json` proyek dan
 | E2E browser | `claude plugin install playwright@claude-plugins-official --scope project` | Node.js (`npx`) |
 | Error production | `claude plugin install sentry@claude-plugins-official --scope project` | Akun Sentry |
 | Database terkelola | `neon`, `supabase`, atau `prisma` (sesuai yang dipakai) | Akun penyedia |
+| Bug bounty / pentest | `claude plugin install claude-bughunter@elementalsouls --scope project` | Claude Code ≥ 2.1.324; lihat [Claude-BugHunter](#claude-bughunter) |
 
 Tidak direkomendasikan: MCP `github` (butuh Personal Access Token; `gh` CLI sudah cukup dan lebih hemat konteks).
+
+### Claude-BugHunter
+
+[elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) adalah plugin pihak ketiga (kode MIT, konten skill CC BY 4.0) berisi 85 skill dan 16 slash command untuk bug hunting dan red team eksternal. `settings.json` hanya mendaftarkan marketplace-nya lewat `extraKnownMarketplaces`; plugin tidak aktif sampai dipasang di sebuah proyek.
+
+Di terminal, ambil marketplace sekali per device, lalu pasang dari root proyek:
+
+```bash
+claude plugin marketplace add "elementalsouls/Claude-BugHunter#04abf749b2d0d04ef7d5a96e14a88bd1955a721e"
+claude plugin install claude-bughunter@elementalsouls --scope project
+```
+
+> [!CAUTION]
+> Pakai hanya terhadap target yang Anda miliki atau yang memberi izin tertulis (program bug bounty dalam scope, kontrak pentest). Isinya mencakup payload eksploitasi dan teknik serangan.
+
+- **Konteks:** `claude plugin details` memperkirakan sekitar 14,4 ribu token tambahan di setiap sesi. Pasang dengan `--scope project`, jangan global. Sebagian deskripsi bisa terpotong oleh `skillListingBudgetFraction`.
+- **MCP HackerOne:** plugin menyertakan server MCP opsional yang butuh `python3`. Token API HackerOne bersifat opsional dan tidak boleh di-commit.
+- **Versi:** dipin ke commit `04abf74` (1 Desember 2026). Untuk memperbarui, tinjau perubahan upstream, ganti SHA di `settings.json` dan di perintah di atas, lalu jalankan ulang `marketplace add`.
 
 ### Opsional di level device
 

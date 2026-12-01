@@ -58,6 +58,15 @@
     "claude-md-management@claude-plugins-official": true,
     "session-report@claude-plugins-official": true
   },
+  "extraKnownMarketplaces": {
+    "elementalsouls": {
+      "source": {
+        "source": "github",
+        "repo": "elementalsouls/Claude-BugHunter",
+        "ref": "04abf749b2d0d04ef7d5a96e14a88bd1955a721e"
+      }
+    }
+  },
   "attribution": {
     "commit": "",
     "pr": "",
