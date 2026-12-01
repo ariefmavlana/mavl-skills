@@ -5,7 +5,7 @@ description: Gunakan skill ini untuk keputusan dan konfigurasi infrastruktur —
 
 # 🏗️ *Infrastructure*
 
-Prinsip: pilih layanan terkelola yang paling sederhana dan cukup; tambah komponen hanya saat ada kebutuhan nyata. Setiap keputusan infrastruktur baru disampaikan ke Arief beserta biaya dan trade-off-nya.
+Prinsip: pilih layanan terkelola yang paling sederhana dan cukup; tambah komponen hanya saat ada kebutuhan nyata. Setiap keputusan infrastruktur baru disampaikan ke pengguna beserta biaya dan trade-off-nya.
 
 ## 📅 Versi Acuan (diverifikasi dari registry & dokumentasi resmi, Desember 2026)
 

@@ -1,11 +1,11 @@
 ---
 name: review-gate
-description: Gerbang kualitas setelah menyelesaikan perubahan kode dan sebelum melapor "selesai", atau saat Arief mengetik /review-gate. Menjalankan test-runner, reviewer, dan (bila relevan) security-auditor secara paralel, memverifikasi temuannya, lalu memberi satu vonis singkat untuk diputuskan Arief.
+description: Gerbang kualitas setelah menyelesaikan perubahan kode dan sebelum melapor "selesai", atau saat pengguna mengetik /review-gate. Menjalankan test-runner, reviewer, dan (bila relevan) security-auditor secara paralel, memverifikasi temuannya, lalu memberi satu vonis singkat untuk diputuskan pengguna.
 ---
 
 # Review Gate
 
-Tujuan: Arief (validator) menerima bukti, bukan klaim, dalam satu laporan singkat.
+Tujuan: pengguna (validator) menerima bukti, bukan klaim, dalam satu laporan singkat.
 
 ## Langkah
 
@@ -15,7 +15,7 @@ Tujuan: Arief (validator) menerima bukti, bukan klaim, dalam satu laporan singka
    - `reviewer`: audit diff (fidelity terhadap brief di `docs/shared-score/` bila ada, correctness, taste).
    - `security-auditor`: hanya bila diff menyentuh auth, permission, input pengguna, upload, pembayaran, secret/konfigurasi, CORS/CSRF, raw SQL, atau dependency. Kalau dilewati, sebutkan alasannya.
 3. **Verifikasi sebelum diteruskan.** Untuk setiap temuan high/critical, buka kode yang dirujuk dan pastikan temuannya nyata. Buang temuan yang tidak terbukti dan sebutkan bahwa temuan itu dibuang.
-4. **Laporkan ke Arief** (maksimal ~20 baris):
+4. **Laporkan ke pengguna** (maksimal ~20 baris):
    - Vonis: `SIAP` / `PERLU PERBAIKAN` / `TIDAK BISA DIVERIFIKASI` (beserta alasan).
    - Pemeriksaan: setiap perintah dengan PASS/FAIL.
    - Temuan terkonfirmasi, paling parah dulu: `file:baris - masalah - perbaikan`.

@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviewer read-only dengan konteks segar. Gunakan setelah perubahan selesai dan sebelum melapor "selesai" ke Arief, untuk mengaudit diff pada tiga lapis - fidelity (sesuai brief), correctness (bug, edge case, kontrak), taste (idiom dan konvensi proyek). Pakai mode thermo-nuclear-review hanya bila diminta (menjelang merge/rilis).
+description: Reviewer read-only dengan konteks segar. Gunakan setelah perubahan selesai dan sebelum melapor "selesai" ke pengguna, untuk mengaudit diff pada tiga lapis - fidelity (sesuai brief), correctness (bug, edge case, kontrak), taste (idiom dan konvensi proyek). Pakai mode thermo-nuclear-review hanya bila diminta (menjelang merge/rilis).
 tools: Read, Grep, Glob, Bash
 model: sonnet
 skills:

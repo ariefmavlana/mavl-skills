@@ -70,7 +70,7 @@ wrangler.jsonc       ← konfigurasi Worker: name, main, compatibility_date, bin
 
 1.  Deploy berjalan lewat integrasi Git: setiap PR menghasilkan preview; merge ke `main` menghasilkan production (alur lengkap di skill `ci-cd`).
 2.  Verifikasi preview (smoke test, log, error rate) sebelum merge.
-3.  Deploy manual dari CLI (`vercel --prod`, `wrangler deploy`) hanya untuk keadaan darurat; perintah ini meminta konfirmasi Arief (diatur di `settings.json`).
+3.  Deploy manual dari CLI (`vercel --prod`, `wrangler deploy`) hanya untuk keadaan darurat; perintah ini meminta konfirmasi pengguna (diatur di `settings.json`).
 4.  Siapkan rollback: `vercel rollback` / `wrangler rollback`.
 5.  Migrasi database dijalankan terpisah dan kompatibel dengan versi kode lama selama rollout.
 

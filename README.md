@@ -1,7 +1,7 @@
 # ⚡ MAVL Skills — Konfigurasi Claude Code
 
-> Konfigurasi pribadi [Claude Code](https://code.claude.com) milik Arief Maulana: aturan kerja global, orkestrasi subagent, proteksi keamanan, dan skill per stack (Python, PHP/Laravel, TypeScript, Go, Rust, web, data science) beserta infrastruktur, CI/CD, dan supply-chain security.
-> Struktur repo ini meniru folder `~/.claude`, jadi bisa dipakai di semua device dengan menyalin isinya.
+> Konfigurasi [Claude Code](https://code.claude.com) siap pakai: aturan kerja global, orkestrasi subagent, proteksi keamanan, dan skill per stack (Python, PHP/Laravel, TypeScript, Go, Rust, web, data science) beserta infrastruktur, CI/CD, dan supply-chain security.
+> Struktur repo ini meniru folder `~/.claude`, jadi bisa dipakai di device mana pun (Windows, macOS, Linux) dan oleh siapa pun dengan menyalin isinya. Dibuat oleh Arief Maulana ([@ariefmavlana](https://github.com/ariefmavlana)).
 
 > [!IMPORTANT]
 > **Versi terakhir diverifikasi: Desember 2026**, langsung dari registry resmi (PyPI, npm, crates.io, go.dev, static.rust-lang.org, endoflife.date), bukan dari ingatan model.
@@ -36,7 +36,7 @@ mavl-skills/
 Prasyarat: Claude Code sudah terpasang dan `git` tersedia.
 
 > [!WARNING]
-> Perintah di bawah **menimpa** `~/.claude/CLAUDE.md` dan `~/.claude/settings.json`. Kalau file itu sudah ada dan berisi pengaturan lain, backup dulu lalu gabungkan secara manual.
+> Perintah di bawah **menimpa** `~/.claude/CLAUDE.md` dan `~/.claude/settings.json`. Kalau file itu sudah ada (misalnya berisi API key, model, atau theme khusus device), backup dulu, salin hanya `agents/` dan `skills/`, lalu minta Claude: *"Gabungkan `~/mavl-skills/settings.json` ke `~/.claude/settings.json`: pertahankan nilai yang sudah ada, gabungkan daftar `permissions`, dan tambahkan `enabledPlugins` yang belum ada."*
 
 ### Windows (PowerShell)
 
@@ -55,6 +55,13 @@ mkdir -p ~/.claude
 cp ~/mavl-skills/CLAUDE.md ~/mavl-skills/settings.json ~/.claude/
 cp -r ~/mavl-skills/agents ~/mavl-skills/skills ~/.claude/
 ```
+
+### Pakai untuk diri sendiri (fork)
+
+1. Fork repo ini (atau clone lalu ganti `origin` ke repo Anda).
+2. Edit **tiga baris personalisasi** di bagian atas `CLAUDE.md`: identitas, stack, dan bahasa jawaban. Aturan lain bersifat umum dan merujuk ke "pengguna".
+3. Sesuaikan `enabledPlugins` di `settings.json` bila perlu, lalu pasang dengan perintah di atas.
+4. Pengguna Claude Desktop: ubah **Settings → Claude Code → Branch prefix** dari `claude` ke `feature` agar branch sesi mengikuti konvensi `<type>/<deskripsi>`.
 
 ### Memperbarui
 
@@ -112,18 +119,18 @@ Tidak direkomendasikan: MCP `github` (butuh Personal Access Token; `gh` CLI suda
 
 ```mermaid
 graph LR
-    A[Arief: permintaan] --> L[Sesi utama = LEAD]
+    A[Pengguna: permintaan] --> L[Sesi utama = LEAD]
     L -->|brief-format + shared-score| B[Brief]
-    B -->|disetujui Arief| C[coder]
+    B -->|disetujui pengguna| C[coder]
     C --> G[review-gate]
     G --> T[test-runner]
     G --> R[reviewer]
     G --> S[security-auditor<br/>bila relevan]
-    T & R & S --> V[Vonis + bukti → Arief memutuskan]
+    T & R & S --> V[Vonis + bukti → pengguna memutuskan]
 ```
 
 1. Sesi utama (LEAD) memahami permintaan dan menulis brief di `docs/shared-score/<nama-task>.md`.
-2. Arief menyetujui brief. Tidak ada eksekusi sebelum disetujui.
+2. Pengguna menyetujui brief. Tidak ada eksekusi sebelum disetujui.
 3. `coder` mengimplementasikan sesuai brief.
 4. `review-gate` menjalankan `test-runner`, `reviewer`, dan `security-auditor` (bila relevan) secara paralel, memverifikasi temuan, lalu memberi vonis `SIAP` / `PERLU PERBAIKAN` / `TIDAK BISA DIVERIFIKASI`.
 5. Untuk merge atau rilis besar, minta mode `thermo-nuclear-review`.
@@ -155,6 +162,7 @@ Versi selalu ditulis beserta sumber dan bulan verifikasinya. Aturan yang berlaku
 
 ## 🔐 Keamanan Repo Ini
 
+- Lisensi: [MIT](LICENSE).
 - Repo ini **publik**. Jangan pernah meng-commit API key, token, connection string, atau dokumen klien.
 - Konfigurasi MCP yang butuh key: simpan di device masing-masing (`claude mcp add ... --scope user`) dan isi key dari environment variable.
 

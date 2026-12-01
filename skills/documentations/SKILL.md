@@ -134,7 +134,7 @@ Mendaftarkan akun pengguna baru ke dalam sistem multi-penyewa (*multi-tenant sys
   "email": "user@example.com",
   "password": "SecurePassword123!",
   "profile": {
-    "full_name": "Arief Maulana",
+    "full_name": "Nama Penulis",
     "phone_number": "+6281234567890"
   }
 }

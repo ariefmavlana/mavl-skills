@@ -19,4 +19,4 @@ Brief yang tidak bisa menjawab lima pertanyaan ini dianggap belum siap untuk dik
 
 6. **Cara verifikasi.** Perintah lint/typecheck/test atau langkah manual yang membuktikan hasil akhir tercapai. Brief tanpa cara verifikasi belum siap.
 
-Setelah brief ditulis, tunjukkan ringkasannya ke Arief dan tunggu persetujuan sebelum mendelegasikan ke coder.
+Setelah brief ditulis, tunjukkan ringkasannya ke pengguna dan tunggu persetujuan sebelum mendelegasikan ke coder.

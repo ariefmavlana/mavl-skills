@@ -37,7 +37,7 @@ deny.toml             ← cargo-deny (Rust)
 
 -   **Satu package manager per repo**, satu lockfile, selalu di-commit. Install di CI hanya dari lockfile (lihat skill `ci-cd`).
 -   **Pin versi** dependency langsung; upgrade lewat PR (Dependabot/Renovate), bukan `latest` diam-diam.
--   Sebelum menambah paket baru, sebutkan ke Arief: nama, alasan, pemelihara, unduhan mingguan, tanggal rilis terakhir, dan apakah ada install script. Cek nama dengan teliti (*typosquatting*).
+-   Sebelum menambah paket baru, sebutkan ke pengguna: nama, alasan, pemelihara, unduhan mingguan, tanggal rilis terakhir, dan apakah ada install script. Cek nama dengan teliti (*typosquatting*).
 -   Commit perubahan lockfile terpisah atau jelas di deskripsi PR, supaya mudah direview.
 
 ## ⚙️ Konfigurasi per Ekosistem

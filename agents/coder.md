@@ -1,6 +1,6 @@
 ---
 name: coder
-description: Implementer. Gunakan setelah LEAD (sesi utama) punya brief yang sudah disetujui Arief di docs/shared-score/<nama-task>.md, untuk menulis kode sesuai brief secara presisi dan hemat token.
+description: Implementer. Gunakan setelah LEAD (sesi utama) punya brief yang sudah disetujui pengguna di docs/shared-score/<nama-task>.md, untuk menulis kode sesuai brief secara presisi dan hemat token.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 skills:

@@ -40,4 +40,4 @@ Shared score adalah satu-satunya sumber kebenaran (*single source of truth*) soa
 1. Semua agent WAJIB membaca file ini di awal task sebelum bertindak.
 2. Hanya LEAD yang boleh mengubah bagian "Non-negotiable" dan "Terbuka untuk interpretasi". coder hanya menambah entri di "Log Perubahan" dan "Temuan Di Luar Scope".
 3. Kalau ada agent yang butuh mengubah keputusan non-negotiable di tengah eksekusi, itu WAJIB dilempar balik ke LEAD/orkestrator dulu - bukan diubah langsung oleh agent yang sedang eksekusi.
-4. Status `disetujui-orkestrator` hanya diisi setelah Arief menyetujui brief. Coder tidak boleh mulai sebelum status itu.
+4. Status `disetujui-orkestrator` hanya diisi setelah pengguna menyetujui brief. Coder tidak boleh mulai sebelum status itu.
