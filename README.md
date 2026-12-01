@@ -1,6 +1,6 @@
 # ⚡ MAVL Skills — Konfigurasi Claude Code
 
-> Konfigurasi pribadi [Claude Code](https://code.claude.com) milik Arief Maulana: aturan kerja global, orkestrasi subagent, proteksi keamanan, dan skill per stack (Python, TypeScript, Go, Rust, web, data science, deploy).
+> Konfigurasi pribadi [Claude Code](https://code.claude.com) milik Arief Maulana: aturan kerja global, orkestrasi subagent, proteksi keamanan, dan skill per stack (Python, PHP/Laravel, TypeScript, Go, Rust, web, data science) beserta infrastruktur, CI/CD, dan supply-chain security.
 > Struktur repo ini meniru folder `~/.claude`, jadi bisa dipakai di semua device dengan menyalin isinya.
 
 > [!IMPORTANT]
@@ -21,11 +21,11 @@ mavl-skills/
 │   └── test-runner.md        lint, typecheck, test → ringkasan (Haiku)
 └── skills/              → ~/.claude/skills/        dimuat otomatis sesuai konteks
     ├── Orkestrasi:  brief-format, shared-score, taste-corpus, review-gate, thermo-nuclear-review
-    ├── Backend:     python-django-fastapi, flask, node-express-prisma, go, rust, postgresql
+    ├── Backend:     python-django-fastapi, flask, php-laravel, node-express-prisma, go, rust, postgresql
     ├── Frontend:    web-fundamentals, typescript, typescript-react-nextjs, vue-nuxt, tailwindcss, bootstrap
     ├── Runtime:     bun
     ├── Data & AI:   python-data-science, ai-engineering-crewai
-    ├── Ops:         docker-devops, vercel-cloudflare
+    ├── Platform:    infrastructure, ci-cd, docker-devops, vercel-cloudflare, supply-chain-security
     └── Proses:      authentication-security, testing-quality, engineering-fundamentals, project-bootstrap, documentations
 ```
 
@@ -80,15 +80,31 @@ Semua berasal dari marketplace resmi Anthropic `claude-plugins-official`:
 | `security-guidance` | Peringatan keamanan saat edit dan review diff |
 | `claude-md-management` | Audit dan perawatan `CLAUDE.md` |
 | `session-report` | Laporan pemakaian token per sesi (prompt termahal, efisiensi cache) |
-| `vercel`, `cloudflare` | Integrasi deploy, log, dan dokumentasi platform |
 
-Setiap plugin menambah sedikit konteks di awal sesi. Plugin yang tidak dipakai di suatu device bisa dimatikan dengan mengubah nilainya menjadi `false` di `~/.claude/settings.json`.
+Kebijakan: **hanya plugin yang dipakai di semua proyek yang aktif global**, karena setiap plugin menambah konteks di setiap sesi. Plugin khusus stack dipasang per proyek.
 
-### Opsional (pasang manual bila perlu)
+### Plugin per proyek
 
-- **LSP** (navigasi kode lebih presisi dan hemat token, butuh language server terpasang):
-  `/plugin install pyright-lsp@claude-plugins-official` dan `/plugin install typescript-lsp@claude-plugins-official`
-- **Penghemat output command**: [rtk-ai/rtk](https://github.com/rtk-ai/rtk) memadatkan output git/test/build sebelum masuk konteks.
+Jalankan di root proyek; pilihan tersimpan di `.claude/settings.json` proyek dan ikut ter-commit.
+
+| Stack / kebutuhan | Perintah | Prasyarat di device |
+| :--- | :--- | :--- |
+| Python | `claude plugin install pyright-lsp@claude-plugins-official --scope project` | `pyright-langserver` (`npm i -g pyright` atau `uv tool install pyright`) |
+| TypeScript/JS | `claude plugin install typescript-lsp@claude-plugins-official --scope project` | `npm i -g typescript-language-server typescript` |
+| Go | `claude plugin install gopls-lsp@claude-plugins-official --scope project` | `go install golang.org/x/tools/gopls@latest` |
+| Rust | `claude plugin install rust-analyzer-lsp@claude-plugins-official --scope project` | `rustup component add rust-analyzer` |
+| PHP/Laravel | `claude plugin install php-lsp@claude-plugins-official --scope project` dan `laravel-boost@claude-plugins-official` | `npm i -g intelephense`; `composer require laravel/boost --dev` |
+| Vercel | `claude plugin install vercel@claude-plugins-official --scope project` | Node.js (hook plugin) |
+| Cloudflare | `claude plugin install cloudflare@claude-plugins-official --scope project` | — |
+| E2E browser | `claude plugin install playwright@claude-plugins-official --scope project` | Node.js (`npx`) |
+| Error production | `claude plugin install sentry@claude-plugins-official --scope project` | Akun Sentry |
+| Database terkelola | `neon`, `supabase`, atau `prisma` (sesuai yang dipakai) | Akun penyedia |
+
+Tidak direkomendasikan: MCP `github` (butuh Personal Access Token; `gh` CLI sudah cukup dan lebih hemat konteks).
+
+### Opsional di level device
+
+- **Penghemat output command:** [rtk-ai/rtk](https://github.com/rtk-ai/rtk) memadatkan output git/test/build sebelum masuk konteks.
 
 ---
 
@@ -113,6 +129,16 @@ graph LR
 5. Untuk merge atau rilis besar, minta mode `thermo-nuclear-review`.
 
 Tugas kecil dikerjakan langsung tanpa subagent, karena delegasi juga memakan token.
+
+---
+
+## 📐 Standar Skill
+
+Setiap skill stack memakai bagian yang sama, sehingga Claude selalu menemukan informasi di tempat yang sama:
+
+`📅 Versi Acuan` → `📁 Struktur Folder` → `✍️ Konvensi Penulisan Kode` → (bagian topik) → `🔐 Keamanan` → `🧪 Testing` → `✅ Verifikasi`
+
+Versi selalu ditulis beserta sumber dan bulan verifikasinya. Aturan yang berlaku lintas stack (CI/CD, infrastruktur, supply chain) hanya ditulis di skill masing-masing dan dirujuk dari skill lain, tidak disalin.
 
 ---
 

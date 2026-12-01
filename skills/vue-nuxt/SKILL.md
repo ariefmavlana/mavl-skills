@@ -12,8 +12,11 @@ description: Gunakan skill ini untuk pekerjaan Vue 3 dan Nuxt 4 — komponen den
 3.  **Pinia:** `4.1.0`
 4.  **@nuxt/ui:** `4.13.1` (opsional)
 5.  **vue-tsc:** `3.3.14` (typecheck SFC)
+6.  **TypeScript:** tetap `6.0.x` (lihat peringatan di skill `typescript`: `@nuxt/eslint` dan vue-tsc bergantung pada compiler API TypeScript).
 
-## 🏗️ Struktur Nuxt 4
+## 📁 Struktur Folder
+
+Struktur Nuxt 4 ([nuxt.com/docs/4.x/directory-structure](https://nuxt.com/docs/4.x/directory-structure)):
 
 ```
 app/            ← kode aplikasi (alias ~ menunjuk ke sini)
@@ -26,6 +29,18 @@ public/
 nuxt.config.ts
 ```
 Proyek Nuxt 3 dengan struktur lama tetap terdeteksi otomatis. Migrasi: `npx nuxt upgrade --dedupe`, lalu codemod `npx codemod@latest nuxt/4/file-structure` di branch terpisah dan review diff-nya.
+
+## ✍️ Konvensi Penulisan Kode
+
+Sumber: [Vue Style Guide](https://vuejs.org/style-guide/) prioritas A dan B.
+
+-   Nama komponen multi-kata (`UserCard`, bukan `Card`), kecuali root `App`.
+-   Satu komponen per file; nama file SFC `PascalCase.vue` (pilihan proyek ini; jangan dicampur kebab-case).
+-   Komponen dasar diberi prefix `Base`/`App` (`BaseButton`); komponen anak yang terikat induk memakai nama induk sebagai prefix (`TodoListItem`).
+-   Nama dimulai dari kata paling umum (`SearchButtonClear`), kata lengkap tanpa singkatan.
+-   Di template SFC: komponen PascalCase dan self-closing bila kosong (`<UserCard />`).
+-   Composable `useXxx` di file `useXxx.ts`; store Pinia `useXxxStore`.
+-   Lint: `@nuxt/eslint` (Nuxt) atau `eslint-plugin-vue` (Vue murni); format konsisten dengan formatter proyek.
 
 ## 🧭 Komponen Vue
 
@@ -71,10 +86,18 @@ export default defineEventHandler(async (event) => {
 -   Validasi semua body/query di server route (`readValidatedBody`, `getValidatedQuery`).
 -   Header keamanan dan CSP: pertimbangkan modul `nuxt-security`.
 
+## 🧪 Testing
+
+-   Vitest + `@nuxt/test-utils` (Nuxt) atau Vue Test Utils (Vue murni) untuk komponen dan composable.
+-   Server route dites lewat `$fetch` di lingkungan test Nuxt; logika bisnis di `server/utils` dites sebagai fungsi biasa.
+-   Playwright untuk alur E2E utama.
+
 ## ✅ Verifikasi
 
 ```bash
-pnpm exec nuxi typecheck     # Vue murni: pnpm exec vue-tsc --noEmit
-pnpm exec vitest run
+pnpm lint
+pnpm typecheck        # script: nuxi typecheck (Nuxt) / vue-tsc --noEmit (Vue murni)
+pnpm test
 pnpm build
+pnpm audit --audit-level=high
 ```

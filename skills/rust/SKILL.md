@@ -12,6 +12,33 @@ description: Gunakan skill ini untuk pekerjaan Rust — struktur crate, error ha
 
 Pin toolchain per proyek dengan `rust-toolchain.toml` bila tim membutuhkan versi yang sama.
 
+## 📁 Struktur Folder
+
+Mengikuti [Cargo package layout](https://doc.rust-lang.org/cargo/guide/project-layout.html):
+
+```
+Cargo.toml  Cargo.lock
+src/
+  main.rs        ← binary (tipis: parse config, wiring, start)
+  lib.rs         ← logika yang bisa dites
+  bin/<nama>.rs  ← binary tambahan
+  <modul>.rs / <modul>/mod.rs
+tests/           ← integration test
+benches/  examples/
+```
+Beberapa crate terkait: Cargo workspace (`[workspace]` di `Cargo.toml` root, satu `Cargo.lock` dan `target/` bersama).
+
+## ✍️ Konvensi Penulisan Kode
+
+Sumber: [Rust API Guidelines — Naming](https://rust-lang.github.io/api-guidelines/naming.html).
+
+-   `snake_case` untuk modul, fungsi, variabel; `UpperCamelCase` untuk tipe, trait, varian enum; `SCREAMING_SNAKE_CASE` untuk konstanta dan static.
+-   Akronim dianggap satu kata: `Uuid`, `HttpClient`.
+-   Konversi: `as_` (murah, borrow), `to_` (mahal), `into_` (memakan nilai). Getter tanpa prefix `get_`.
+-   Nama crate tanpa akhiran `-rs`; file binary/test/example kebab-case, modul snake_case.
+-   Format dengan `rustfmt` (default, tanpa konfigurasi kecuali perlu); `clippy` tanpa warning.
+-   Doc comment `///` pada item publik, dengan contoh yang menjadi doctest.
+
 ## 🧭 Prinsip
 
 1.  **Error handling:** library memakai `thiserror` untuk tipe error yang jelas; aplikasi/binary memakai `anyhow` dengan `.context("...")`. Propagasi dengan `?`.
@@ -40,11 +67,17 @@ async fn get_user(
 -   `AppError` mengimplementasikan `IntoResponse`; pesan error internal tidak dikirim ke klien.
 -   Konfigurasi dan secret dari env; batasi ukuran body request dan pasang timeout.
 
-## 🔐 Supply Chain
+## 🔐 Keamanan
 
 -   `cargo audit` (RustSec) atau `cargo deny check` di CI.
 -   Commit `Cargo.lock` untuk aplikasi/binary.
 -   Tambah crate baru hanya yang terawat; cek jumlah pengunduh dan aktivitas di crates.io.
+
+## 🧪 Testing
+
+-   Unit test di modul yang sama (`#[cfg(test)] mod tests`); integration test di `tests/` lewat API publik.
+-   Async test dengan `#[tokio::test]`.
+-   Test database dengan `#[sqlx::test]` (database sementara per test) bila memakai SQLx.
 
 ## ✅ Verifikasi
 
@@ -52,4 +85,5 @@ async fn get_user(
 cargo fmt --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test
+cargo audit
 ```

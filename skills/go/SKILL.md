@@ -12,7 +12,9 @@ description: Gunakan skill ini untuk pekerjaan Go — struktur module, HTTP API 
 
 Tetapkan versi di `go.mod` (`go 1.27`) dan biarkan `toolchain` mengikuti kebutuhan tim.
 
-## 🏗️ Struktur
+## 📁 Struktur Folder
+
+Mengikuti [go.dev/doc/modules/layout](https://go.dev/doc/modules/layout) untuk server:
 
 ```
 cmd/<app>/main.go    ← wiring: config, dependency, start server
@@ -21,7 +23,20 @@ internal/platform/   ← db, http, config
 migrations/
 go.mod  go.sum
 ```
-Mulai sederhana; jangan membuat layer/interface sebelum ada kebutuhan nyata. Interface didefinisikan di sisi pemakai, kecil.
+Mulai sederhana; jangan membuat layer/interface sebelum ada kebutuhan nyata. Interface didefinisikan di sisi pemakai, kecil. Mulai di `internal/` dan ekspor paket hanya bila memang dipakai module lain.
+
+## ✍️ Konvensi Penulisan Kode
+
+Sumber: [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) dan Effective Go.
+
+-   Format wajib `gofmt`/`goimports`; tidak ada debat gaya.
+-   Penamaan `MixedCaps`/`mixedCaps`, tanpa underscore dan tanpa ALL_CAPS (konstanta privat: `maxRetries`).
+-   Initialism konsisten satu kapitalisasi: `ServeHTTP`, `userID`, `apiURL`.
+-   Nama paket pendek, huruf kecil, satu kata; hindari `util`, `common`, `misc`, `types`. Hindari *stutter*: `user.Service`, bukan `user.UserService`.
+-   Receiver satu–dua huruf dan konsisten (`func (s *Server)`), bukan `this`/`self`.
+-   String error huruf kecil tanpa tanda baca di akhir: `errors.New("user not found")`.
+-   Doc comment kalimat lengkap yang diawali nama yang didokumentasikan.
+-   Nama file `snake_case.go`; test di `xxx_test.go` pada paket yang sama.
 
 ## 🧭 Prinsip
 
@@ -52,11 +67,18 @@ srv := &http.Server{
 -   Decode JSON dengan validasi eksplisit; `DisallowUnknownFields()` bila kontraknya ketat.
 -   Error internal dicatat di log, klien hanya menerima pesan umum dan status code yang tepat.
 
-## 🔐 Supply Chain & Keamanan
+## 🔐 Keamanan
 
 -   `govulncheck ./...` di CI.
 -   Commit `go.sum`; `go mod tidy` sebelum commit.
 -   `crypto/rand` untuk token, bukan `math/rand`. Password dengan `bcrypt`/`argon2` (`golang.org/x/crypto`).
+
+## 🧪 Testing
+
+-   Table-driven test dengan `t.Run` per kasus; `t.Parallel()` bila aman.
+-   HTTP handler dites dengan `httptest.NewRecorder`/`httptest.NewServer`.
+-   Test integrasi database memakai PostgreSQL sungguhan (service CI atau testcontainers), bukan mock driver.
+-   `go test -race` wajib lulus.
 
 ## ✅ Verifikasi
 
@@ -64,5 +86,5 @@ srv := &http.Server{
 gofmt -l . && go vet ./...
 golangci-lint run
 go test -race ./...
-govulncheck ./...
+go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 ```

@@ -11,7 +11,27 @@ description: Gunakan skill ini untuk deploy dan konfigurasi di Vercel atau Cloud
 2.  **wrangler:** `4.169.1`
 3.  **@opennextjs/cloudflare:** `1.20.19` (adapter Next.js untuk Workers)
 
-Plugin resmi `vercel` dan `cloudflare` (marketplace `claude-plugins-official`) aktif lewat `settings.json`; pakai plugin itu untuk status deploy, log, dan dokumentasi platform.
+Plugin resmi `vercel` dan `cloudflare` dipasang **per proyek** yang memakai platform tersebut:
+
+```bash
+claude plugin install vercel@claude-plugins-official --scope project       # hook plugin ini butuh Node.js
+claude plugin install cloudflare@claude-plugins-official --scope project
+```
+
+## 📁 Struktur Folder
+
+```
+vercel.json          ← hanya bila perlu override (headers, redirects, crons); default framework sudah cukup
+wrangler.jsonc       ← konfigurasi Worker: name, main, compatibility_date, bindings
+.dev.vars            ← secret lokal Wrangler (di .gitignore)
+.vercel/ .wrangler/  ← state lokal CLI (di .gitignore)
+```
+
+## ✍️ Konvensi Penulisan Kode
+
+-   Konfigurasi Wrangler dalam format `wrangler.jsonc` (mendukung komentar).
+-   Nama binding `SCREAMING_SNAKE_CASE` (`DB`, `CACHE_KV`, `UPLOADS_BUCKET`); tipe dibuat dengan `wrangler types`.
+-   Nama env var sama di semua environment; hanya nilainya yang berbeda.
 
 ## 🧭 Memilih Platform
 
@@ -23,7 +43,7 @@ Plugin resmi `vercel` dan `cloudflare` (marketplace `claude-plugins-official`) a
 | Nuxt | Keduanya didukung lewat preset Nitro (`vercel`, `cloudflare_module`) |
 | PostgreSQL dari Workers | Hyperdrive (connection pooling) ke Postgres Anda |
 
-## 🔐 Secret & Environment
+## 🔐 Keamanan
 
 -   **Vercel:** kelola dengan `vercel env add/pull`; pisahkan nilai *Development*, *Preview*, dan *Production*. Database production tidak boleh dipakai di Preview.
 -   **Cloudflare:** secret via `wrangler secret put NAME`; variabel lokal di `.dev.vars` (wajib di `.gitignore`). Variabel non-rahasia di `vars` pada `wrangler.jsonc`.
@@ -48,11 +68,16 @@ Plugin resmi `vercel` dan `cloudflare` (marketplace `claude-plugins-official`) a
 
 ## 🚀 Alur Deploy yang Aman
 
-1.  Deploy ke preview dulu (`vercel` tanpa `--prod`; `wrangler versions upload` atau environment staging).
-2.  Verifikasi preview (smoke test, log, error rate).
-3.  Baru production (`vercel --prod`, `wrangler deploy`). Perintah ini memerlukan konfirmasi Arief (diatur di `settings.json`).
+1.  Deploy berjalan lewat integrasi Git: setiap PR menghasilkan preview; merge ke `main` menghasilkan production (alur lengkap di skill `ci-cd`).
+2.  Verifikasi preview (smoke test, log, error rate) sebelum merge.
+3.  Deploy manual dari CLI (`vercel --prod`, `wrangler deploy`) hanya untuk keadaan darurat; perintah ini meminta konfirmasi Arief (diatur di `settings.json`).
 4.  Siapkan rollback: `vercel rollback` / `wrangler rollback`.
 5.  Migrasi database dijalankan terpisah dan kompatibel dengan versi kode lama selama rollout.
+
+## 🧪 Testing
+
+-   Smoke test di URL preview (health endpoint, login, satu alur utama) sebelum merge.
+-   Worker dites dengan `@cloudflare/vitest-pool-workers` atau `wrangler dev` lokal.
 
 ## ✅ Verifikasi
 

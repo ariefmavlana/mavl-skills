@@ -5,6 +5,34 @@ description: Gunakan skill ini untuk membangun sistem multi-agent dengan CrewAI 
 
 # 🤖 *AI Engineering* — *CrewAI* & *Agentic Workflows*
 
+## 📅 Versi Acuan (diverifikasi dari PyPI, Desember 2026)
+
+-   **crewai:** `1.15.47`, Python `>=3.10,<3.14`. **Proyek CrewAI memakai Python 3.13** (belum mendukung 3.14 yang direkomendasikan di skill `python-django-fastapi`).
+-   **agentops:** `0.4.21`
+-   Model Claude terbaru: lihat skill bawaan `claude-api`; jangan menebak ID model.
+
+## 📁 Struktur Folder
+
+```
+src/<project>/
+  main.py                 ← entry Flow
+  flows/<nama>_flow.py
+  crews/<nama>_crew/
+    config/agents.yaml  config/tasks.yaml
+    <nama>_crew.py
+  tools/                  ← custom tool, satu file per tool
+  state.py                ← Pydantic model untuk state Flow
+tests/
+pyproject.toml  uv.lock
+```
+
+## ✍️ Konvensi Penulisan Kode
+
+-   Konvensi Python mengikuti skill `python-django-fastapi` (Ruff, type hints, snake_case).
+-   Definisi agent dan task di YAML (`role`, `goal`, `backstory`, `expected_output`), logika di Python.
+-   Output task terstruktur dengan Pydantic (`output_pydantic`), bukan parsing teks bebas.
+-   Nama agent/task snake_case dan deskriptif (`market_researcher`, `summarize_findings`).
+
 ## 🎯 Konsep Inti: *Crews* vs *Flows*
 
 Sistem *multi-agent* di *CrewAI* terbagi menjadi dua paradigma utama yang saling melengkapi dan terstruktur sebagai berikut:
@@ -160,9 +188,29 @@ class ResearchCrew:
 
 ---
 
+## 🔐 Keamanan
+
+-   API key LLM dari env/secret manager; tidak pernah di YAML atau kode.
+-   Perlakukan input pengguna dan hasil tool (web, dokumen) sebagai data tak tepercaya: waspadai *prompt injection*, batasi tool yang bisa mengubah data atau mengirim pesan, minta persetujuan manusia untuk aksi berisiko.
+-   Batasi biaya: `max_iter`, `max_rpm`, timeout, dan anggaran token per Flow.
+-   Jangan kirim PII ke LLM tanpa kebutuhan dan dasar yang jelas.
+
+## 🧪 Testing
+
+-   Tool dan fungsi state dites sebagai fungsi Python biasa (pytest), dengan LLM di-mock.
+-   Evaluasi output agent dengan dataset kecil yang tetap dan kriteria eksplisit; catat hasilnya per perubahan prompt/model.
+
 ## ❌ Hal yang Harus Dihindari dalam Rekayasa Agen
 
 1. **Penerapan Stateless di Server Produksi:** Mengabaikan penggunaan *flow* sebagai pengendali transaksi dan membiarkan status eksekusi hilang begitu saja (*stateless*).
 2. **Instruksi Agen yang Ambigu:** Menulis konfigurasi *backstory* dan *goal* yang terlalu singkat sehingga memicu agen berhalusinasi (*hallucinate*).
 3. **Konsumsi API Tanpa Batas:** Membiarkan parameter jumlah iterasi maksimal (*max_iter*) kosong, yang berisiko menyebabkan pemborosan kuota API penyedia model.
 4. **Penyimpanan Kredensial Keras (*Hardcoded Secrets*):** Menyimpan kunci akses API (*API key*) di dalam repositori kode. Gunakan variabel lingkungan yang aman (*secure environment variables*).
+
+## ✅ Verifikasi
+
+```bash
+uv run ruff check . && uv run mypy src
+uv run pytest
+uv audit --locked
+```

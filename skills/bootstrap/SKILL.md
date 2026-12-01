@@ -9,6 +9,15 @@ description: Gunakan skill ini untuk proyek yang memakai Bootstrap 5 — layout 
 
 1.  **bootstrap:** `5.3.9`
 
+## 📁 Struktur Folder
+
+```
+scss/custom.scss     ← override variabel lalu import Bootstrap
+scss/_components/    ← partial untuk komponen kustom
+js/main.js           ← import komponen JS Bootstrap yang dipakai
+```
+Di Django/Flask: file hasil build ditaruh di `static/`, template dasar memuatnya sekali di `base.html`.
+
 ## ⚙️ Setup
 
 -   **Dengan bundler (disarankan):** `pnpm add bootstrap @popperjs/core`, lalu kustomisasi via Sass:
@@ -21,7 +30,7 @@ description: Gunakan skill ini untuk proyek yang memakai Bootstrap 5 — layout 
     Untuk bundle lebih kecil, import hanya bagian yang dipakai (functions, variables, mixins, lalu komponen terpilih).
 -   **Via CDN (template Django/Flask sederhana):** salin tag dari dokumentasi resmi lengkap dengan atribut `integrity` (SRI) dan `crossorigin`. Jangan menulis hash SRI dari ingatan.
 
-## 🧭 Aturan Pemakaian
+## ✍️ Konvensi Penulisan Kode
 
 1.  **Tanpa jQuery.** Bootstrap 5 memakai JavaScript native dan atribut `data-bs-*` (`data-bs-toggle="modal"`). Inisialisasi manual bila perlu: `new bootstrap.Modal(el)`.
 2.  Tooltip dan popover wajib diinisialisasi manual (opt-in).
@@ -35,6 +44,11 @@ description: Gunakan skill ini untuk proyek yang memakai Bootstrap 5 — layout 
 
 -   Konten dinamis di tooltip/popover: biarkan sanitizer bawaan aktif (`sanitize: true`, default); jangan memasukkan HTML dari pengguna.
 -   Di template server (Jinja/Django), tetap andalkan autoescape; jangan `|safe` pada data pengguna.
+
+## 🧪 Testing
+
+-   Playwright untuk interaksi komponen (modal, dropdown) termasuk navigasi keyboard.
+-   Pemeriksaan aksesibilitas otomatis dengan `@axe-core/playwright`.
 
 ## ✅ Verifikasi
 

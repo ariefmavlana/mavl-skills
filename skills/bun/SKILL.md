@@ -9,6 +9,20 @@ description: Gunakan skill ini untuk proyek yang memakai Bun sebagai runtime, pa
 
 1.  **bun:** `1.4.5`
 
+## 📁 Struktur Folder
+
+```
+package.json  bun.lock  bunfig.toml  tsconfig.json
+src/index.ts
+src/**/*.test.ts      ← test colocated, dijalankan bun test
+```
+
+## ✍️ Konvensi Penulisan Kode
+
+-   Konvensi TypeScript mengikuti skill `typescript`.
+-   Semua perintah lewat script di `package.json` (`bun run dev`, `bun run lint`) agar sama di lokal dan CI.
+-   API khusus Bun (`Bun.serve`, `Bun.file`, `bun:sqlite`) hanya dipakai bila proyek memang berkomitmen pada runtime Bun; untuk kode yang mungkin dipakai di Node, pakai API standar Web/Node.
+
 ## 🧭 Kapan Bun vs pnpm/Node
 
 -   **Ikuti lockfile proyek.** `bun.lock` (atau `bun.lockb` lama) → Bun. `pnpm-lock.yaml` → pnpm. Jangan pernah mencampur dua lockfile dalam satu repo.
@@ -45,15 +59,22 @@ Bun.serve({
 ```
 Untuk API yang lebih besar pakai framework yang mendukung Bun (mis. Hono, Elysia), tetap dengan validasi Zod di boundary.
 
-## 🔐 Keamanan & Disiplin
+## 🔐 Keamanan
 
+-   `minimumReleaseAge` di `bunfig.toml` untuk menahan versi yang baru rilis (lihat skill `supply-chain-security`); audit dengan `bun audit`.
 -   Bun membaca `.env` otomatis; pastikan `.env*` ada di `.gitignore` dan secret tidak dicetak ke log.
 -   Lifecycle script dependency tidak dijalankan kecuali paket ada di `trustedDependencies` package.json; tambahkan hanya paket yang Anda percaya.
 -   Commit `bun.lock`; CI memakai `--frozen-lockfile`.
--   TypeScript dijalankan langsung tanpa typecheck; tetap jalankan `bun x tsc --noEmit` di CI.
+-   TypeScript dijalankan langsung tanpa typecheck; tetap jalankan script `typecheck` (`tsc --noEmit`) di CI.
+
+## 🧪 Testing
+
+-   `bun test` (API kompatibel Jest: `describe`/`it`/`expect`, mock dengan `mock()`).
+-   Test HTTP memanggil handler `fetch` langsung dengan objek `Request`, tanpa membuka port.
 
 ## ✅ Verifikasi
 
 ```bash
-bun x tsc --noEmit && bun test
+bun run lint && bun run typecheck && bun test
+bun audit --audit-level=high
 ```

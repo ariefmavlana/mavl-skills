@@ -66,7 +66,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: app_dev
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]   # hanya dari mesin lokal
     volumes: [db_data:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]

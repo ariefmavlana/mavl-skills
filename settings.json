@@ -20,7 +20,12 @@
       "Read(~/.config/gcloud/**)",
       "Read(~/.cloudflared/**)",
       "Read(~/.wrangler/**)",
-      "Read(~/.vercel/**)"
+      "Read(~/.vercel/**)",
+      "Read(**/.env.test)",
+      "Read(**/.env.preview)",
+      "Read(**/.env.ci)",
+      "Read(**/.dev.vars)",
+      "Read(**/.dev.vars.*)"
     ],
     "ask": [
       "Bash(rm -rf *)",
@@ -32,7 +37,18 @@
       "Bash(vercel deploy --prod *)",
       "Bash(wrangler deploy *)",
       "Bash(npx wrangler deploy *)",
-      "Bash(bunx wrangler deploy *)"
+      "Bash(bunx wrangler deploy *)",
+      "Bash(php artisan migrate:fresh *)",
+      "Bash(php artisan db:wipe *)",
+      "Bash(prisma migrate reset *)",
+      "Bash(pnpm exec prisma migrate reset *)",
+      "Bash(python manage.py flush *)",
+      "Bash(pnpm exec wrangler deploy *)",
+      "Bash(pnpm wrangler deploy *)",
+      "Bash(pnpm dlx wrangler deploy *)",
+      "Bash(npx vercel --prod *)",
+      "Bash(pnpm dlx vercel --prod *)",
+      "Bash(npx prisma migrate reset *)"
     ]
   },
   "enabledPlugins": {
@@ -40,8 +56,6 @@
     "context7@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true,
-    "session-report@claude-plugins-official": true,
-    "vercel@claude-plugins-official": true,
-    "cloudflare@claude-plugins-official": true
+    "session-report@claude-plugins-official": true
   }
 }

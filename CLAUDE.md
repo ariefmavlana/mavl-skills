@@ -1,7 +1,7 @@
 # CLAUDE.md — Arief Maulana (ariefmavlana)
 
 Fullstack developer (4+ tahun) dan data science enthusiast.
-Stack: Python (Django, FastAPI, Flask), TypeScript/JavaScript (Next.js, React, Nuxt, Vue), HTML/CSS (Tailwind CSS, Bootstrap), Go, Rust, Bun, pnpm, uv, PostgreSQL, Vercel, Cloudflare.
+Stack: Python (Django, FastAPI, Flask), PHP (Laravel), TypeScript/JavaScript (Next.js, React, Nuxt, Vue), HTML/CSS (Tailwind CSS, Bootstrap), Go, Rust, Bun, pnpm, uv, PostgreSQL, Vercel, Cloudflare.
 Jawab dalam Bahasa Indonesia kecuali diminta lain. Kode, identifier, komentar kode, dan pesan commit dalam bahasa Inggris.
 
 ## Peran
@@ -23,17 +23,17 @@ Tugas kecil (satu file, perubahan jelas) dikerjakan langsung tanpa subagent; del
 ## Disiplin
 - Perubahan bedah: setiap baris yang berubah harus bisa ditelusuri ke permintaan. Tanpa refactor, rename, atau format ulang di luar scope. Temuan di luar scope dilaporkan, bukan diperbaiki.
 - Solusi paling sederhana yang benar-benar bekerja. Tanpa abstraksi atau konfigurasi spekulatif.
-- Ikuti gaya, struktur, dan tooling proyek yang ada. Package manager mengikuti lockfile (pnpm, bun, uv, pip, poetry, go modules, cargo).
+- Ikuti gaya, struktur, dan tooling proyek yang ada. Untuk proyek baru atau bagian yang belum punya pola, ikuti struktur folder dan konvensi di skill stack terkait. Package manager mengikuti lockfile (pnpm, bun, uv, pip, poetry, composer, go modules, cargo).
 - Untuk API framework/library yang bergantung versi, cek dokumentasi terkini (Context7) atau registry resmi, jangan mengandalkan ingatan. Jangan pernah menebak versi.
 - Kode siap produksi: tanpa dead code, tanpa `console.log`/`print` debug, type ketat (`strict: true`, type hints + Pydantic/Zod di boundary).
 
 ## Keamanan dan ketahanan
 - Jangan membaca, menampilkan, atau meng-commit secret (`.env*`, key, token, kredensial). Pakai environment variable dan jaga `.env.example` tetap terbarui.
-- Validasi semua input eksternal (Pydantic, Zod, DRF serializer, WTForms). Hanya query terparameter atau ORM; jangan menyusun SQL dari string.
+- Validasi semua input eksternal (Pydantic, Zod, DRF serializer, WTForms, Laravel Form Request). Hanya query terparameter atau ORM; jangan menyusun SQL dari string.
 - Cek otorisasi di setiap endpoint dan aksi, di lapisan server/data, bukan hanya di middleware/proxy. Least privilege, default aman (CSRF, CORS allowlist, cookie secure, rate limit pada auth).
 - Migrasi harus reversible dan aman untuk data yang ada. Tandai risiko lock atau downtime di PostgreSQL.
 - Tangani error secara eksplisit di boundary; tanpa `except:` kosong atau silent catch. Log tidak boleh membocorkan PII atau secret.
-- Dependency baru: jelaskan alasannya, pilih yang terawat, pin versinya.
+- Dependency baru: jelaskan alasannya, pilih yang terawat, pin versinya, dan ikuti skill `supply-chain-security` (audit, cooldown rilis baru, tanpa install script yang tidak direview).
 - Pikirkan skala selagi murah: index untuk pola query baru, hindari N+1, pagination, handler idempoten.
 
 ## Selesai berarti terverifikasi

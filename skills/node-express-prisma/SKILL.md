@@ -5,12 +5,38 @@ description: Gunakan skill ini untuk pekerjaan Node.js backend — Express route
 
 # 🚀 *Express* & *Prisma ORM*
 
-## 📅 Versi Acuan Utama (diverifikasi dari npm, Desember 2026)
+## 📅 Versi Acuan (diverifikasi dari npm, Desember 2026)
 
 1.  **Prisma ORM:** `v7` (`7.10.1` stabil terakhir).
     > [!WARNING]
     > Tag npm `latest` untuk `prisma` saat ini menunjuk ke `8.0.0-rc` (*release candidate*). Pasang dengan versi eksplisit, misalnya `pnpm add -D prisma@7 && pnpm add @prisma/client@7`, sampai v8 dinyatakan stabil.
-2.  **Arsitektur WASM:** Menggunakan kompilator kueri berbasis *TypeScript* / *WASM* (tanpa ketergantungan mesin *Rust* eksternal), menghasilkan ukuran *bundle* hingga 90% lebih kecil dan eksekusi 3.4x lebih cepat dibanding versi terdahulu.
+2.  **Express:** `5.3.0` (Express 5 meneruskan promise yang *reject* dari handler async ke error middleware secara otomatis). **helmet:** `8.3.0`. Node.js mengikuti skill `typescript-react-nextjs` (24/26 LTS).
+3.  **Arsitektur WASM:** Menggunakan kompilator kueri berbasis *TypeScript* / *WASM* (tanpa ketergantungan mesin *Rust* eksternal), menghasilkan ukuran *bundle* hingga 90% lebih kecil dan eksekusi 3.4x lebih cepat dibanding versi terdahulu.
+
+---
+
+## 📁 Struktur Folder
+
+```
+src/
+  app.ts               ← buat & konfigurasi app Express (tanpa listen), mudah dites
+  server.ts            ← listen + graceful shutdown
+  config/env.ts        ← validasi env dengan Zod
+  modules/<domain>/    ← <domain>.routes.ts, <domain>.controller.ts, <domain>.service.ts, <domain>.schema.ts
+  middlewares/         ← auth, validate, error-handler
+  lib/prisma.ts        ← satu instance PrismaClient
+prisma/
+  schema.prisma  migrations/  seed.ts
+prisma.config.ts
+tests/
+```
+
+## ✍️ Konvensi Penulisan Kode
+
+-   TypeScript strict (skill `typescript`), ESM, named export.
+-   Nama file kebab-case dengan akhiran peran (`user.service.ts`); kelas/tipe PascalCase; fungsi/variabel camelCase.
+-   Prisma: model PascalCase singular (`User`), field camelCase; petakan ke tabel/kolom snake_case dengan `@@map("users")` dan `@map("created_at")` agar SQL tetap konvensional.
+-   Route tipis → controller (HTTP) → service (logika) → Prisma. Service tidak menyentuh `req`/`res`.
 
 ---
 
@@ -127,8 +153,10 @@ main().finally(() => prisma.$disconnect());
 2.  **Penanganan Error Terpusat:** Tangkap seluruh kegagalan program dan salurkan melalui satu rantai penanganan *middleware* akhir (*middleware chain*):
     ```ts
     app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
-      console.error(err);
-      res.status(err instanceof HttpError ? err.status : 500).json({ error: err.message });
+      const status = err instanceof HttpError ? err.status : 500;
+      logger.error({ err, path: req.path }, "request failed"); // detail lengkap hanya di log server
+      // klien hanya menerima pesan aman; detail error 500 tidak pernah dikirim
+      res.status(status).json({ error: status === 500 ? "Internal Server Error" : err.message });
     });
     ```
 3.  **Validasi Input Boundary:** Lakukan verifikasi data masuk menggunakan pustaka *Zod* di tingkat pintu masuk jaringan (*middleware*). Jangan pernah mempercayai data mentah dari objek `req.body`.
@@ -136,9 +164,35 @@ main().finally(() => prisma.$disconnect());
 
 ---
 
+## 🔐 Keamanan
+
+-   `helmet()`, CORS allowlist eksplisit, `express.json({ limit: "100kb" })`, rate limit di auth.
+-   Validasi `req.body`, `req.params`, `req.query` dengan Zod sebelum masuk service.
+-   Otorisasi per objek di service (cek `ownerId`), bukan hanya "sudah login".
+-   `$queryRaw` dengan tagged template (otomatis terparameter); `$queryRawUnsafe`/`$executeRawUnsafe` dilarang untuk input pengguna.
+-   Jangan kirim `err.message` atau stack trace untuk error 500.
+-   Audit dependency (skill `supply-chain-security`).
+
+## 🧪 Testing
+
+-   Vitest + Supertest terhadap `app` (tanpa `listen`).
+-   Database test PostgreSQL terpisah; `prisma migrate reset --force` hanya di database test.
+-   Service dites langsung dengan data dari factory/seed khusus test.
+
+---
+
 ## ❌ Hal yang Harus Dihindari dalam Pengembangan Node.js & Prisma
 
 *   **Instansiasi Klien Berulang:** Melakukan deklarasi `new PrismaClient()` di dalam fungsi penangan rute yang berisiko mematikan pool koneksi database.
 *   **Kredensial Keras (*Hardcoded Credentials*):** Menuliskan variabel `DATABASE_URL` secara langsung di dalam berkas kode program yang masuk ke repositori *Git*.
-*   **Mengabaikan Asinkronitas Express 4:** Mengasumsikan kesalahan asinkron (*async errors*) akan ditangkap otomatis oleh *Express 4* tanpa menambahkan pustaka pembungkus (*wrapper*) seperti *express-async-errors*.
+*   **Membawa pola Express 4 ke Express 5:** Memakai pembungkus seperti *express-async-errors* di Express 5 (sudah tidak perlu), atau memulai proyek baru dengan Express 4.
 *   **Kueri Mentah Tidak Terparameterisasi:** Menggunakan metode `$queryRawUnsafe` yang rentan terhadap serangan manipulasi kueri basis data.
+
+## ✅ Verifikasi
+
+```bash
+pnpm lint && pnpm typecheck
+pnpm exec prisma validate && pnpm exec prisma migrate status
+pnpm test
+pnpm audit --audit-level=high
+```

@@ -5,6 +5,30 @@ description: Gunakan skill ini untuk HTML, CSS, dan JavaScript murni (tanpa fram
 
 # 🌐 *Web Fundamentals* — HTML, CSS, JavaScript
 
+## 📅 Versi Acuan
+
+-   Standar: HTML Living Standard, CSS modern, ECMAScript terbaru; target fitur **Baseline Widely available** (didukung semua browser utama).
+-   Aksesibilitas: **WCAG 2.2 AA**.
+-   Lint CSS: `stylelint-config-standard`.
+
+## 📁 Struktur Folder
+
+```
+index.html
+pages/            ← halaman lain (situs statis multi-halaman)
+css/              ← main.css (entry) + partial per komponen
+js/               ← main.js (ES module entry) + modul per fitur
+assets/{img,fonts,icons}/
+```
+
+## ✍️ Konvensi Penulisan Kode
+
+-   Nama file dan folder huruf kecil kebab-case (`product-card.css`).
+-   HTML: elemen dan atribut huruf kecil, nilai atribut dengan tanda kutip ganda, indentasi 2 spasi.
+-   CSS: class kebab-case, satu metodologi per proyek (utility seperti Tailwind, atau komponen); urutan properti konsisten via stylelint.
+-   JS: `camelCase` untuk fungsi/variabel, `PascalCase` untuk kelas; satu tanggung jawab per modul.
+-   `.editorconfig` di root: `charset = utf-8`, `end_of_line = lf`, `insert_final_newline = true`, `trim_trailing_whitespace = true`, `indent_style = space`, `indent_size = 2`.
+
 ## 🧱 HTML Semantik & Aksesibilitas (target WCAG 2.2 AA)
 
 1.  Pakai elemen sesuai makna: `header`, `nav`, `main` (satu per halaman), `article`, `section`, `footer`, `button` untuk aksi, `a` untuk navigasi. Jangan `div` yang diberi `onclick`.
@@ -37,13 +61,18 @@ description: Gunakan skill ini untuk HTML, CSS, dan JavaScript murni (tanpa fram
 -   *Event delegation* untuk daftar dinamis; lepaskan listener/timer saat elemen dibuang.
 -   Jangan memblokir main thread dengan loop berat; pecah pekerjaan atau pakai Web Worker.
 
-## 🔐 Keamanan Sisi Klien
+## 🔐 Keamanan
 
 -   **XSS:** isi data pengguna dengan `textContent`, bukan `innerHTML`. Kalau HTML benar-benar diperlukan, sanitasi dengan DOMPurify.
 -   Tanpa inline event handler (`onclick="..."`) dan inline script, supaya *Content Security Policy* bisa ketat.
 -   Jangan simpan token sensitif di `localStorage`; pilih cookie `HttpOnly` dari server.
 -   Validasi di klien hanya untuk UX; validasi sesungguhnya di server.
 -   Script pihak ketiga dari CDN memakai atribut `integrity` (SRI) dan `crossorigin`.
+
+## 🧪 Testing
+
+-   Playwright untuk alur utama, ditambah pemeriksaan aksesibilitas otomatis (`@axe-core/playwright`).
+-   Uji di dua engine browser berbeda (Chromium dan WebKit/Firefox) untuk fitur CSS/JS baru.
 
 ## ✅ Verifikasi
 

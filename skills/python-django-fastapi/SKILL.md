@@ -5,7 +5,7 @@ description: Gunakan skill ini untuk pekerjaan Python backend — membuat atau m
 
 # 🐍 *Python Backend* — *Django* & *FastAPI*
 
-## 📅 Versi & *Toolchain* Acuan (diverifikasi dari PyPI & endoflife.date, Desember 2026)
+## 📅 Versi Acuan (diverifikasi dari PyPI & endoflife.date, Desember 2026)
 
 1.  **Python:** `3.13` *Baseline* minimum, `3.14` direkomendasikan untuk proyek baru (`3.15` sudah rilis; pakai setelah dependency utama mendukungnya)
 2.  **FastAPI:** `0.165.0` (Masih 0.x: kunci versi minor, misalnya `>=0.165,<0.166`, dan baca *release notes* sebelum naik minor)
@@ -49,7 +49,9 @@ python_version = "3.13"
 
 ---
 
-## 📁 Struktur Proyek *FastAPI* yang Direkomendasikan
+## 📁 Struktur Folder
+
+**FastAPI** (pengembangan dari [Bigger Applications](https://fastapi.tiangolo.com/tutorial/bigger-applications/): satu `APIRouter` per modul, di-*include* di `main.py`):
 
 ```
 app/
@@ -67,6 +69,27 @@ app/
 │   └── security.py    # Helper JWT & password hashing
 └── tests/             # Pytest integration & unit tests
 ```
+
+**Django** (hasil `startproject` + `startapp`, [tutorial resmi](https://docs.djangoproject.com/en/stable/intro/tutorial01/)):
+
+```
+manage.py
+config/                # paket project: settings/, urls.py, asgi.py, wsgi.py
+  settings/            # base.py, dev.py, prod.py (praktik komunitas; dipilih via DJANGO_SETTINGS_MODULE)
+<app>/                 # satu app per domain: models.py, views.py, urls.py, admin.py, apps.py,
+                       # services.py, selectors.py, migrations/, tests/
+templates/  static/
+pyproject.toml  uv.lock
+```
+
+## ✍️ Konvensi Penulisan Kode
+
+-   PEP 8, diformat dan di-lint dengan **Ruff** (konfigurasi di atas); `ruff format` menggantikan black/isort.
+-   Type hints di semua fungsi publik; mypy/pyright strict di CI.
+-   `snake_case` untuk modul, fungsi, variabel, field model; `PascalCase` untuk kelas; `UPPER_SNAKE_CASE` untuk konstanta dan setting.
+-   Django: nama app huruf kecil dan pendek (`orders`); model singular (`Order`); argumen pertama view selalu `request`; tabel memakai default Django `<app>_<model>`.
+-   Pydantic schema diberi akhiran peran: `UserCreate`, `UserUpdate`, `UserRead`.
+-   Import absolut di dalam paket aplikasi, kecuali pola relatif yang sudah dipakai proyek.
 
 ---
 
@@ -101,8 +124,36 @@ async def lifespan(app: FastAPI):
 
 ---
 
+## 🔐 Keamanan
+
+-   **Django production:** `DEBUG=False`, `ALLOWED_HOSTS` eksplisit, `SECRET_KEY` dari env, `SECURE_SSL_REDIRECT`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, HSTS. Jalankan `python manage.py check --deploy`.
+-   **ORM dulu:** `.raw()`, `.extra()`, dan `RawSQL` hanya dengan parameter terpisah; jangan f-string ke SQL.
+-   **Template:** autoescape aktif; `mark_safe`/`|safe` tidak untuk data pengguna.
+-   **FastAPI:** `response_model` di setiap route (mencegah bocornya field sensitif), auth lewat dependency, CORS allowlist eksplisit, docs (`/docs`, `/redoc`) dimatikan atau dilindungi di production.
+-   **Otorisasi objek:** cek kepemilikan data di service/query (mis. `filter(owner=request.user)`), bukan hanya status login.
+-   Audit dependency dengan `uv audit` (lihat skill `supply-chain-security`).
+
+## 🧪 Testing
+
+-   pytest + `pytest-django` (Django) atau `httpx.AsyncClient`/`TestClient` (FastAPI).
+-   Database test PostgreSQL sungguhan (sama major version dengan production), bukan SQLite.
+-   Factory (`factory_boy`) untuk data uji; satu perilaku per test.
+-   Uji jumlah query pada view kritis (`django_assert_num_queries`) untuk mencegah N+1.
+
+---
+
 ## ❌ Hal yang Harus Dihindari dalam Pengembangan Backend Python
 
 *   **Blocking Event Loop:** Menggunakan pustaka basis data atau pemanggil HTTP sinkron di dalam penangan asinkron `async def` *FastAPI* yang dapat mengunci seluruh alur eksekusi thread tunggal (*single-thread event loop*).
 *   **Vague Business Logic inside Routes:** Menumpuk seluruh logika bisnis di dalam penangan rute (*route handler*). Penangan rute hanya bertugas menerima permintaan, memverifikasi parameter, memanggil lapisan layanan (*service layer*), dan mengembalikan respon.
 *   **Requirements.txt manual:** Menginstal paket (*packages*) secara manual tanpa berkas pengunci versi (*file lock*) yang presisi. Selalu gunakan perintah `uv pip compile` atau berkas `uv.lock`.
+
+## ✅ Verifikasi
+
+```bash
+uv run ruff check . && uv run ruff format --check .
+uv run mypy .
+uv run pytest
+uv run python manage.py check --deploy   # Django, dengan settings production
+uv audit --locked
+```

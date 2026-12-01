@@ -13,7 +13,31 @@ description: Gunakan skill ini untuk pekerjaan Flask — membuat atau mengubah r
 
 **Kapan Flask:** aplikasi kecil–menengah, server-rendered Jinja, atau layanan sederhana. Untuk API async/AI pilih FastAPI; untuk aplikasi besar dengan admin pilih Django.
 
-## 🏗️ Struktur: App Factory + Blueprint
+## 📁 Struktur Folder
+
+Berdasarkan [tutorial resmi Flask](https://flask.palletsprojects.com/en/stable/tutorial/layout/), dengan app factory dan blueprint per domain:
+
+```
+app/
+  __init__.py        ← create_app()
+  config.py  extensions.py
+  users/             ← satu blueprint per domain
+    __init__.py  routes.py  models.py  forms.py  services.py
+  templates/<domain>/  static/
+migrations/
+tests/  conftest.py  test_*.py
+pyproject.toml  uv.lock
+```
+Folder `instance/` (konfigurasi lokal) tidak di-commit.
+
+## ✍️ Konvensi Penulisan Kode
+
+-   PEP 8, diformat dan di-lint dengan Ruff (konfigurasi sama dengan skill `python-django-fastapi`).
+-   Type hints pada semua fungsi publik; `snake_case` untuk modul/fungsi, `PascalCase` untuk kelas.
+-   Nama blueprint = nama domain (`users`), endpoint dirujuk dengan `url_for("users.detail", ...)`, bukan URL hard-coded.
+-   Route tipis; logika bisnis di `services.py` agar bisa dites tanpa request.
+
+## 🏗️ App Factory + Blueprint
 
 ```python
 # app/__init__.py
@@ -57,6 +81,11 @@ users = db.paginate(db.select(User).order_by(User.id), per_page=20)
 
 -   Jalankan dengan WSGI server (`gunicorn "app:create_app()"`), bukan `flask run`.
 -   Di belakang proxy: `werkzeug.middleware.proxy_fix.ProxyFix` dengan jumlah hop yang benar.
+
+## 🧪 Testing
+
+-   Fixture `app`/`client` dari app factory dengan `TestConfig` (database terpisah, `WTF_CSRF_ENABLED=False` hanya di test).
+-   Test route lewat `client.get/post`, test service langsung.
 
 ## ✅ Verifikasi
 

@@ -5,6 +5,24 @@ description: Gunakan skill ini untuk desain schema PostgreSQL, penulisan query, 
 
 # 🐘 *PostgreSQL*
 
+## 📅 Versi Acuan (diverifikasi dari endoflife.date, Desember 2026)
+
+-   Major yang didukung: **19** (19.0, rilis terbaru), **18** (18.7), **17** (17.12). Proyek baru memakai 18 atau 19 sesuai dukungan penyedia terkelola; samakan major di dev, CI, dan production.
+-   `uuidv7()` tersedia native sejak PostgreSQL 18.
+
+## 📁 Struktur Folder
+
+Migrasi dikelola oleh tool milik stack, bukan file SQL lepas:
+-   Django `<app>/migrations/`, Laravel `database/migrations/`, Prisma `prisma/migrations/`, Alembic `migrations/versions/`, Go `migrations/` (goose/golang-migrate), SQLx `migrations/`.
+-   SQL yang ditulis tangan (sqlc, laporan) di `db/queries/`, satu file per domain.
+
+## ✍️ Konvensi Penulisan Kode
+
+-   Identifier `snake_case` huruf kecil tanpa tanda kutip; nama tabel mengikuti konvensi ORM stack (Laravel/Prisma `@@map` plural, Django `<app>_<model>`). Konsisten dalam satu database.
+-   Kolom waktu `created_at`, `updated_at` bertipe `timestamptz`; foreign key `<tabel_singular>_id`.
+-   Nama index/constraint eksplisit: `idx_<tabel>_<kolom>`, `uq_<tabel>_<kolom>`, `fk_<tabel>_<ref>`.
+-   Keyword SQL huruf besar (`SELECT`, `WHERE`) di SQL yang ditulis tangan.
+
 ## 🏛️ Prinsip Desain Skema (*Schema Design*)
 
 1.  **Penggunaan Primary Key:** Gunakan tipe data `bigint` dengan penanda `GENERATED ALWAYS AS IDENTITY` untuk kunci utama (*primary key*) otomatis. Hindari penggunaan tipe data `serial` gaya lama kecuali untuk memelihara skema lama (*legacy schema*).
@@ -57,3 +75,23 @@ description: Gunakan skill ini untuk desain schema PostgreSQL, penulisan query, 
 *   **Indeks Prematur Tanpa Pola Kueri:** Membuat indeks di semua kolom secara acak dengan asumsi akan mempercepat seluruh aplikasi.
 *   **Penggunaan Offset Pagination pada Dataset Besar:** Menggunakan `OFFSET` untuk membagi halaman data di atas puluhan ribu baris tanpa memikirkan degradasi performa server.
 *   **Transaksi Terbuka Terlalu Lama:** Membiarkan transaksi berjalan lama (*long-running transaction*) yang dapat menahan kunci tabel (*lock*) dan memblokir proses pembersihan basis data (*autovacuum*).
+
+## 🔐 Keamanan
+
+-   Query selalu terparameter; tidak ada SQL yang disusun dari string input.
+-   User aplikasi dengan hak minimal (tanpa superuser); migrasi memakai user terpisah bila memungkinkan.
+-   Koneksi TLS (`sslmode=require` atau lebih ketat) untuk database terkelola.
+-   Row Level Security bila data multi-tenant diakses langsung dari klien (mis. Supabase).
+-   Backup + point-in-time restore aktif dan pernah diuji restore (skill `infrastructure`).
+
+## 🧪 Testing
+
+-   Test memakai PostgreSQL sungguhan dengan major version yang sama, bukan SQLite.
+-   Migrasi diuji di CI pada database kosong; migrasi berisiko diuji pada salinan data yang representatif.
+-   Query lambat diperiksa dengan `EXPLAIN (ANALYZE, BUFFERS)` sebelum dan sesudah menambah index.
+
+## ✅ Verifikasi
+
+-   Migrasi berjalan bersih dari nol dan status migrasi sinkron (perintah `migrate status` milik tool stack).
+-   Tidak ada sequential scan tak terduga pada query utama (`EXPLAIN`).
+-   `CREATE INDEX CONCURRENTLY` dipakai untuk tabel besar di production.

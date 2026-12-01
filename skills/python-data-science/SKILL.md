@@ -12,7 +12,9 @@ description: Gunakan skill ini untuk pekerjaan data science dan analisis di Pyth
 3.  **JupyterLab:** `4.6.6` · **marimo:** `0.26.0`
 4.  Python mengikuti baseline di skill `python-django-fastapi`; kelola dengan `uv`.
 
-## 🧱 Struktur Proyek
+## 📁 Struktur Folder
+
+Diringkas dari [Cookiecutter Data Science v2](https://cookiecutter-data-science.drivendata.org/):
 
 ```
 data/raw/         ← data asli, read-only, TIDAK di-commit (.gitignore)
@@ -22,6 +24,13 @@ src/<paket>/      ← fungsi yang bisa dites
 reports/          ← figur & ringkasan final
 pyproject.toml + uv.lock
 ```
+
+## ✍️ Konvensi Penulisan Kode
+
+-   Konvensi Python mengikuti skill `python-django-fastapi` (Ruff, type hints, snake_case).
+-   Notebook diberi nomor dan inisial/topik: `01-eda-sales.ipynb`, `02-feature-engineering.ipynb`.
+-   Fungsi yang dipakai lebih dari satu notebook dipindah ke `src/<paket>/` (mis. `dataset.py`, `features.py`, `modeling/train.py`).
+-   Nama kolom DataFrame snake_case; konstanta (path, seed) di `config.py`.
 
 ## 🧭 Prinsip
 
@@ -54,11 +63,16 @@ model = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))])
 scores = cross_val_score(model, X_train, y_train, cv=5, scoring="f1")
 ```
 
-## 🔐 Data & Privasi
+## 🔐 Keamanan
 
 -   Jangan commit data berisi PII atau kredensial database; koneksi lewat env var.
 -   Anonimkan atau agregasi sebelum membagikan notebook/figur.
 -   Jangan `pickle.load` file dari sumber tak tepercaya (eksekusi kode); untuk model sklearn yang dibagikan, pertimbangkan `skops`.
+
+## 🧪 Testing
+
+-   pytest untuk fungsi di `src/` (transformasi data, fitur) dengan DataFrame kecil buatan.
+-   Validasi skema data saat load (tipe kolom, rentang nilai, null), mis. dengan pandera atau assertion eksplisit.
 
 ## ✅ Verifikasi
 

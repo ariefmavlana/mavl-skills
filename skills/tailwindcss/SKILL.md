@@ -10,6 +10,15 @@ description: Gunakan skill ini untuk styling dengan Tailwind CSS v4 — setup di
 1.  **tailwindcss:** `4.3.5`
 2.  **@tailwindcss/vite:** `4.3.5` (Vite, Nuxt) — untuk Next.js/PostCSS pakai `@tailwindcss/postcss`
 
+## 📁 Struktur Folder
+
+```
+app.css (atau src/styles/globals.css)  ← @import "tailwindcss", @theme, @custom-variant
+components/ui/                          ← komponen dengan variasi class terpusat
+lib/cn.ts                               ← helper clsx + tailwind-merge
+```
+Tanpa `tailwind.config.js` untuk proyek baru.
+
 ## ⚙️ Setup (Konfigurasi Berbasis CSS)
 
 v4 tidak membutuhkan `tailwind.config.js`. Konfigurasi ada di file CSS utama:
@@ -32,7 +41,7 @@ v4 tidak membutuhkan `tailwind.config.js`. Konfigurasi ada di file CSS utama:
 -   Proyek lama dengan `tailwind.config.js` bisa dimuat sementara via `@config "./tailwind.config.js";`, lalu dipindah ke `@theme`.
 -   Migrasi v3 → v4: `npx @tailwindcss/upgrade` di branch terpisah, lalu review diff-nya.
 
-## 🧭 Aturan Pemakaian
+## ✍️ Konvensi Penulisan Kode
 
 1.  **Jangan menyusun nama class secara dinamis** (`bg-${color}-500`): scanner tidak bisa mendeteksinya. Petakan ke string lengkap:
     ```ts
@@ -44,6 +53,15 @@ v4 tidak membutuhkan `tailwind.config.js`. Konfigurasi ada di file CSS utama:
 5.  Urutan class konsisten dengan `prettier-plugin-tailwindcss` (atau formatter proyek).
 6.  Aksesibilitas tetap wajib: `focus-visible:` ring, kontras warna, `sr-only` untuk label tersembunyi, `motion-reduce:`.
 7.  Jangan mencampur Tailwind dan Bootstrap dalam satu proyek.
+
+## 🔐 Keamanan
+
+-   Jangan menyusun class dari input pengguna; petakan ke daftar class yang sudah ditentukan.
+-   Bila memakai CSP ketat, hindari inline style dinamis dan pastikan CSS dimuat dari file build.
+
+## 🧪 Testing
+
+-   Uji visual (screenshot Playwright) untuk komponen UI inti di breakpoint utama dan dark mode.
 
 ## ✅ Verifikasi
 
