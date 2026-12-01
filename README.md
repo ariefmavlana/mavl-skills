@@ -140,6 +140,24 @@ Tugas kecil dikerjakan langsung tanpa subagent, karena delegasi juga memakan tok
 
 ---
 
+## 🧭 Uji Pemanggilan
+
+Skill dan agent dipilih Claude dari deskripsinya, jadi tidak terjamin. Uji di sesi baru; kalau yang diharapkan tidak muncul, sebut namanya di prompt (`/nama-skill`) atau perjelas deskripsinya.
+
+| Contoh prompt | Yang diharapkan terpanggil |
+| :--- | :--- |
+| "Endpoint login saya mengembalikan 500, cari penyebabnya" | `systematic-debugging`, `authentication-security` |
+| "Buatkan halaman pricing di Next.js" | `typescript-react-nextjs`, `anti-slop-frontend` |
+| "Tambah kolom `status` di tabel orders tanpa downtime" | `postgresql` |
+| "Rapikan README ini" | `anti-slop-writing`, `documentations` |
+| "Siapkan CI untuk proyek Laravel" | `ci-cd`, `php-laravel` |
+| "Tambah package untuk parsing CSV" | `supply-chain-security` |
+| "/review-gate" | `test-runner`, `reviewer`, dan `security-auditor` bila relevan |
+
+`/context` dan `/doctor` menunjukkan pemakaian konteks daftar skill. `skillListingBudgetFraction` di `settings.json` diset `0.02` (default `0.01`) agar deskripsi skill tidak terpotong.
+
+---
+
 ## 📐 Standar Skill
 
 Setiap skill stack memakai bagian yang sama, sehingga Claude selalu menemukan informasi di tempat yang sama:

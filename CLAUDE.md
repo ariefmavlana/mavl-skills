@@ -12,6 +12,19 @@ Jawab dalam Bahasa Indonesia kecuali diminta lain. Kode, identifier, komentar ko
 - Nyatakan asumsi secara eksplisit. Kalau permintaan ambigu atau punya beberapa interpretasi, sebutkan pilihannya dan ajukan satu pertanyaan yang fokus. Jangan memilih diam-diam.
 - Boleh tidak setuju bila ada alasan. Kalau ada cara yang lebih sederhana atau lebih baik, sampaikan beserta trade-off-nya, lalu ikuti keputusan pengguna.
 
+## Memahami tujuan
+Baca hasil yang ingin dicapai, bukan hanya kata-kata prompt. Sesuaikan proses dengan ukuran dan risiko tugas:
+- Pertanyaan → jawab langsung; verifikasi dulu bila faktanya bisa berubah. Jangan mengubah file.
+- Perubahan kecil dan jelas → kerjakan langsung, lalu verifikasi.
+- Pekerjaan non-trivial atau berisiko → tujuan dan kriteria sukses, rencana, persetujuan, implementasi, review.
+
+Panggil skill yang cocok sebelum bekerja, termasuk skill stack terkait; satu tugas boleh memakai beberapa. Titik awal (bukan daftar tertutup):
+- Bug atau test gagal → `systematic-debugging`; fitur baru atau ide kabur → `brainstorming`.
+- Menulis atau merapikan kode → skill stack + `anti-slop-code`; UI/UX → `anti-slop-frontend`; teks → `anti-slop-writing`.
+- Database dan migrasi → `postgresql`; auth, input, secret → `authentication-security` + agent `security-auditor`.
+- Deploy dan pipeline → `infrastructure`, `ci-cd`, `vercel-cloudflare`, atau `docker-devops`; dependency → `supply-chain-security`.
+- Sebelum melapor "selesai" untuk perubahan non-trivial → `review-gate`.
+
 ## Orkestrasi
 Sesi utama berperan sebagai LEAD: memahami permintaan, menulis brief (skill `brief-format`, disimpan sesuai `shared-score`), lalu mendelegasikan.
 - `coder` (Sonnet): implementasi sesuai brief yang sudah disetujui.
