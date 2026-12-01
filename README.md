@@ -1,118 +1,139 @@
-# ⚡ Dev Skills Pack — Fullstack + AI Engineering
+# ⚡ MAVL Skills — Konfigurasi Claude Code
 
-> Kumpulan referensi *best-practice* dan pedoman teknis terstandarisasi untuk pengembangan aplikasi modern dengan stack utama **React, Next.js, TypeScript, Python, Django, FastAPI, Express, Prisma, PostgreSQL, Docker, dan AI Engineering (CrewAI)**.
-
-Dokumentasi ini didesain agar dapat dibaca secara instan oleh berbagai AI Coding Assistant (Claude Code, Antigravity, GitHub Copilot, Cursor, Windsurf, dsb.) secara efisien tanpa membuang-buang batas konteks token, sekaligus menjadi panduan praktis untuk Anda di mana saja dan kapan saja.
+> Konfigurasi pribadi [Claude Code](https://code.claude.com) milik Arief Maulana: aturan kerja global, orkestrasi subagent, proteksi keamanan, dan skill per stack (Python, TypeScript, Go, Rust, web, data science, deploy).
+> Struktur repo ini meniru folder `~/.claude`, jadi bisa dipakai di semua device dengan menyalin isinya.
 
 > [!IMPORTANT]
-> **Terakhir Diverifikasi: Juli 2026**
-> Semua acuan versi dalam dokumen ini telah divalidasi dengan rilis stabil terbaru melalui pencarian web waktu nyata (real-time web search), bukan dari memori statis AI model.
+> **Versi terakhir diverifikasi: Desember 2026**, langsung dari registry resmi (PyPI, npm, crates.io, go.dev, static.rust-lang.org, endoflife.date), bukan dari ingatan model.
 
 ---
 
-## 🗺️ Visualisasi Struktur & Integrasi
+## 📁 Struktur
 
-Berikut adalah gambaran bagaimana konfigurasi agen di root repository mengarahkan AI untuk membaca instruksi granular di dalam folder `skills/` sesuai konteks file yang sedang dikerjakan:
+```
+mavl-skills/
+├── CLAUDE.md            → ~/.claude/CLAUDE.md      aturan global (peran, disiplin, keamanan, verifikasi, hemat token)
+├── settings.json        → ~/.claude/settings.json  model, proteksi secret, konfirmasi perintah berbahaya, plugin
+├── agents/              → ~/.claude/agents/        subagent orkestrasi
+│   ├── coder.md              implementasi sesuai brief (Sonnet)
+│   ├── reviewer.md           audit fidelity, correctness, taste (Sonnet)
+│   ├── security-auditor.md   audit keamanan (Opus)
+│   └── test-runner.md        lint, typecheck, test → ringkasan (Haiku)
+└── skills/              → ~/.claude/skills/        dimuat otomatis sesuai konteks
+    ├── Orkestrasi:  brief-format, shared-score, taste-corpus, review-gate, thermo-nuclear-review
+    ├── Backend:     python-django-fastapi, flask, node-express-prisma, go, rust, postgresql
+    ├── Frontend:    web-fundamentals, typescript, typescript-react-nextjs, vue-nuxt, tailwindcss, bootstrap
+    ├── Runtime:     bun
+    ├── Data & AI:   python-data-science, ai-engineering-crewai
+    ├── Ops:         docker-devops, vercel-cloudflare
+    └── Proses:      authentication-security, testing-quality, engineering-fundamentals, project-bootstrap, documentations
+```
+
+---
+
+## 🚀 Pasang di Device Baru
+
+Prasyarat: Claude Code sudah terpasang dan `git` tersedia.
+
+> [!WARNING]
+> Perintah di bawah **menimpa** `~/.claude/CLAUDE.md` dan `~/.claude/settings.json`. Kalau file itu sudah ada dan berisi pengaturan lain, backup dulu lalu gabungkan secara manual.
+
+### Windows (PowerShell)
+
+```powershell
+git clone https://github.com/ariefmavlana/mavl-skills.git "$HOME\mavl-skills"
+New-Item -ItemType Directory -Force "$HOME\.claude" | Out-Null
+Copy-Item "$HOME\mavl-skills\CLAUDE.md", "$HOME\mavl-skills\settings.json" "$HOME\.claude\" -Force
+Copy-Item "$HOME\mavl-skills\agents", "$HOME\mavl-skills\skills" "$HOME\.claude\" -Recurse -Force
+```
+
+### Linux / macOS
+
+```bash
+git clone https://github.com/ariefmavlana/mavl-skills.git ~/mavl-skills
+mkdir -p ~/.claude
+cp ~/mavl-skills/CLAUDE.md ~/mavl-skills/settings.json ~/.claude/
+cp -r ~/mavl-skills/agents ~/mavl-skills/skills ~/.claude/
+```
+
+### Memperbarui
+
+Jalankan `git pull` di `~/mavl-skills`, lalu ulangi perintah copy di atas.
+
+### Cek hasilnya
+
+Buka sesi **baru** Claude Code, lalu:
+- `/context`: pastikan `CLAUDE.md` dimuat.
+- `/agents`: pastikan `coder`, `reviewer`, `security-auditor`, `test-runner` muncul.
+- `/plugin`: plugin di bawah terpasang otomatis dari marketplace resmi saat sesi dimulai.
+
+---
+
+## 🔌 Plugin (otomatis dari `settings.json`)
+
+Semua berasal dari marketplace resmi Anthropic `claude-plugins-official`:
+
+| Plugin | Fungsi |
+| :--- | :--- |
+| `superpowers` | Disiplin kerja: brainstorm → rencana → TDD → debugging sistematis → verifikasi sebelum selesai |
+| `context7` | Dokumentasi library terbaru sesuai versi (mengurangi API yang salah/usang) |
+| `security-guidance` | Peringatan keamanan saat edit dan review diff |
+| `claude-md-management` | Audit dan perawatan `CLAUDE.md` |
+| `session-report` | Laporan pemakaian token per sesi (prompt termahal, efisiensi cache) |
+| `vercel`, `cloudflare` | Integrasi deploy, log, dan dokumentasi platform |
+
+Setiap plugin menambah sedikit konteks di awal sesi. Plugin yang tidak dipakai di suatu device bisa dimatikan dengan mengubah nilainya menjadi `false` di `~/.claude/settings.json`.
+
+### Opsional (pasang manual bila perlu)
+
+- **LSP** (navigasi kode lebih presisi dan hemat token, butuh language server terpasang):
+  `/plugin install pyright-lsp@claude-plugins-official` dan `/plugin install typescript-lsp@claude-plugins-official`
+- **Penghemat output command**: [rtk-ai/rtk](https://github.com/rtk-ai/rtk) memadatkan output git/test/build sebelum masuk konteks.
+
+---
+
+## 🎼 Cara Kerja (Orkestrasi)
 
 ```mermaid
-graph TD
-    Root[Root Repo] --> AGENTS[AGENTS.md / GEMINI.md]
-    Root --> Templates[templates/]
-    Root --> Skills[skills/]
-
-    AGENTS -->|Mengarahkan sesuai ekstensi file| Skills
-    
-    Templates -->|Copy ke .github/| Copilot[copilot-instructions.md]
-    Templates -->|Copy ke .github/instructions/| TS[instructions-typescript.instructions.md]
-
-    Skills --> TS_React[typescript-react-nextjs/SKILL.md]
-    Skills --> Py_Backend[python-django-fastapi/SKILL.md]
-    Skills --> Node_DB[node-express-prisma/SKILL.md]
-    Skills --> Security[authentication-security/SKILL.md]
-    Skills --> DevOps[docker-devops/SKILL.md]
-    Skills --> AI_Eng[ai-engineering-crewai/SKILL.md]
-    Skills --> Docs[documentations/SKILL.md]
+graph LR
+    A[Arief: permintaan] --> L[Sesi utama = LEAD]
+    L -->|brief-format + shared-score| B[Brief]
+    B -->|disetujui Arief| C[coder]
+    C --> G[review-gate]
+    G --> T[test-runner]
+    G --> R[reviewer]
+    G --> S[security-auditor<br/>bila relevan]
+    T & R & S --> V[Vonis + bukti → Arief memutuskan]
 ```
+
+1. Sesi utama (LEAD) memahami permintaan dan menulis brief di `docs/shared-score/<nama-task>.md`.
+2. Arief menyetujui brief. Tidak ada eksekusi sebelum disetujui.
+3. `coder` mengimplementasikan sesuai brief.
+4. `review-gate` menjalankan `test-runner`, `reviewer`, dan `security-auditor` (bila relevan) secara paralel, memverifikasi temuan, lalu memberi vonis `SIAP` / `PERLU PERBAIKAN` / `TIDAK BISA DIVERIFIKASI`.
+5. Untuk merge atau rilis besar, minta mode `thermo-nuclear-review`.
+
+Tugas kecil dikerjakan langsung tanpa subagent, karena delegasi juga memakan token.
 
 ---
 
-## 📁 Struktur Folder
+## 💡 Kebiasaan Hemat Token & Hasil Tepat
 
-```
-dev-skills/
-├── README.md                 ← Panduan utama (file ini)
-├── AGENTS.md                 ← Entry point pendek ("peta" instruksi agen di root repo)
-├── templates/
-│   ├── copilot-instructions.md              ← Copy ke .github/copilot-instructions.md
-│   └── instructions-typescript.instructions.md  ← Copy ke .github/instructions/typescript.instructions.md
-└── skills/
-    ├── typescript-react-nextjs/SKILL.md     ← Next.js 16.2, React 19.2, TypeScript
-    ├── python-django-fastapi/SKILL.md        ← Python 3.13, Django 5.2 LTS, FastAPI 0.139
-    ├── node-express-prisma/SKILL.md         ← Express, Prisma ORM v7 (WASM compiler)
-    ├── postgresql/SKILL.md                  ← Postgres 18, indexing, pooling
-    ├── docker-devops/SKILL.md               ← Multi-stage Docker, Alpine vs Slim, CI/CD
-    ├── ai-engineering-crewai/SKILL.md       ← Crew vs Flow, Pydantic state, AgentOps
-    ├── testing-quality/SKILL.md             ← Vitest, Playwright, pytest, Ruff
-    ├── authentication-security/SKILL.md     ← Better Auth, OWASP, Defense in Depth
-    ├── project-bootstrap/SKILL.md           ← CLI scaffold cepat untuk project baru
-    ├── engineering-fundamentals/SKILL.md    ← Git conventional commits, PR template, incident
-    └── documentations/SKILL.md              ← Standar dokumentasi corporate-grade, istilah miring
-```
-
-Setiap file `SKILL.md` diawali dengan metadata *frontmatter* (`name` & `description`) yang didesain agar mudah diindeks secara dinamis oleh AI Agent.
+- Mode **opusplan** (diatur di `settings.json`): Opus saat Plan mode, Sonnet saat eksekusi. Ganti kapan saja dengan `/model`.
+- **Plan mode** (Shift+Tab) untuk perubahan besar: rencana disetujui dulu, baru kode ditulis.
+- `/clear` setiap ganti tugas; `/compact <fokus>` kalau sesi panjang; `/context` dan `/usage` untuk melihat pemakaian.
+- Prompt yang efektif menyebut **file mana**, **hasil yang diharapkan**, dan **cara verifikasinya**.
+- Setelah dua kali koreksi gagal, `/clear` lalu tulis ulang prompt dengan konteks yang lebih jelas.
+- `CLAUDE.md` proyek: jalankan `/init`, lalu pangkas hingga hanya berisi hal yang tidak bisa dibaca dari kode.
 
 ---
 
-## 🛠️ Panduan Integrasi Alat (AI Agents)
+## 🔐 Keamanan Repo Ini
 
-Strategi terbaik untuk menghindari redundansi adalah dengan menggunakan **`AGENTS.md` sebagai satu-satunya sumber kebenaran (single source of truth)**, kemudian membuat tautan simbolik (*symlink*) untuk alat yang membutuhkan nama file khusus.
-
-### 1. Claude Code / claude.ai
-Salin atau tautkan folder `skills/` ke direktori skill lokal:
-```bash
-ln -s ~/dev-skills/skills ~/my-project/.claude/skills
-```
-*Claude Code* secara otomatis mendeteksi kecocokan file berdasarkan `description` di dalam frontmatter.
-
-### 2. Antigravity (Google Gemini Agent)
-Antigravity menggunakan `GEMINI.md` di root project. Buat tautan simbolik langsung ke `AGENTS.md`:
-```bash
-ln -s AGENTS.md GEMINI.md
-```
-
-### 3. GitHub Copilot (VS Code / CLI)
-GitHub Copilot membaca `.github/copilot-instructions.md` secara otomatis.
-* Copy `templates/copilot-instructions.md` &rarr; `.github/copilot-instructions.md`
-* Copy `templates/instructions-typescript.instructions.md` &rarr; `.github/instructions/typescript.instructions.md` (untuk instruksi berbasis ekstensi file).
-
-### 4. Cursor / Windsurf
-Untuk editor berbasis aturan lokal, Anda cukup melakukan symlink `.cursorrules` atau `.windsurfrules` ke `AGENTS.md`:
-```bash
-ln -s AGENTS.md .cursorrules
-```
-
----
-
-## ⚡ Setup Cepat di Mesin Baru
-
-Jalankan perintah ini di terminal Anda untuk mengkloning dan menghubungkan dokumentasi secara global:
-
-```bash
-# Clone repository ke direktori home
-git clone https://github.com/ariefmavlana/mavl-skills.git ~/dev-skills
-
-# Masuk ke direktori project Anda, lalu buat symlink
-cd ~/my-project
-ln -s ~/dev-skills/AGENTS.md AGENTS.md
-ln -s ~/dev-skills/AGENTS.md GEMINI.md
-ln -s ~/dev-skills/skills .claude/skills
-```
+- Repo ini **publik**. Jangan pernah meng-commit API key, token, connection string, atau dokumen klien.
+- Konfigurasi MCP yang butuh key: simpan di device masing-masing (`claude mcp add ... --scope user`) dan isi key dari environment variable.
 
 ---
 
 ## ⚠️ Pemeliharaan Berkala
 
-> [!TIP]
-> Ekosistem teknologi berkembang dengan sangat cepat. Lakukan audit mandiri setiap **2-3 bulan** dengan memerintahkan AI Anda: 
-> *"Cari versi rilis stabil terbaru dari [framework] lewat web search, lalu perbarui informasi versi di dalam file SKILL.md yang bersangkutan jika sudah usang."*
-> **Jangan pernah membiarkan AI menebak versi dari pengetahuannya sendiri.**
+Audit setiap 2–3 bulan dengan meminta Claude: *"Cek versi stabil terbaru [framework] dari registry resmi, lalu perbarui bagian versi acuan di SKILL.md terkait."* Jangan biarkan versi ditebak dari ingatan model.

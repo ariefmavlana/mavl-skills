@@ -1,16 +1,16 @@
 ---
 name: thermo-nuclear-review
-description: Mode audit paling ketat untuk REVIEWER. Dipakai khusus di fermata besar - sebelum merge, sebelum rilis, atau saat orkestrator eksplisit minta audit terdalam. Bukan mode default harian.
+description: Mode audit paling ketat untuk reviewer. Dipakai khusus di fermata besar - sebelum merge, sebelum rilis, atau saat orkestrator eksplisit minta audit terdalam. Bukan mode default harian.
 disable-model-invocation: true
 ---
 
 # Thermo Nuclear Review
 
-Mode ini terinspirasi dari pendekatan *thermo-nuclear review* yang dipakai di ekosistem Cursor (plugin Thermos) - audit branch/diff yang sangat ketat terhadap bug, breaking change, dan celah keamanan. Versi ini disesuaikan untuk peran REVIEWER dalam orkestrasi LEAD/CODER/CODER PRO/REVIEWER.
+Mode audit branch/diff yang sangat ketat terhadap bug, breaking change, dan celah keamanan, untuk agent `reviewer` dalam orkestrasi LEAD (sesi utama) → coder → reviewer. Untuk perubahan sensitif keamanan, jalankan juga agent `security-auditor`.
 
 ## Kapan Dipakai
 
-Hanya di fermata besar: sebelum merge ke branch utama, sebelum rilis, atau saat orkestrator eksplisit minta "audit terdalam". Jangan dipakai sebagai mode default untuk perubahan kecil sehari-hari - kalau tiap review selalu level ini, REVIEWER jadi *bottleneck* dan orkestrasi kehilangan tempo.
+Hanya di fermata besar: sebelum merge ke branch utama, sebelum rilis, atau saat orkestrator eksplisit minta "audit terdalam". Jangan dipakai sebagai mode default untuk perubahan kecil sehari-hari - kalau tiap review selalu level ini, reviewer jadi *bottleneck* dan orkestrasi kehilangan tempo.
 
 ## Cakupan
 

@@ -5,7 +5,7 @@ description: Gunakan skill ini saat menulis test (unit/integration/E2E) atau men
 
 # 🧪 *Testing* & *Code Quality Tooling*
 
-## 📅 Perkakas Pengujian yang Direkomendasikan (Juli 2026)
+## 📅 Perkakas Pengujian yang Direkomendasikan (diverifikasi Desember 2026: Vitest `5.1`, Playwright `1.65`, pytest `9.2`, Ruff `0.17`)
 
 ### 1. Ekosistem Frontend & Node.js (*TypeScript*)
 *   **Vitest:** Menjadi pilihan utama (*default*) untuk pengujian unit (*unit test*) dan komponen (*component test*) pada proyek baru. Memiliki performa tinggi dan kompatibilitas API yang selaras dengan *Jest* serta terintegrasi langsung dengan konfigurasi *Vite* dan *Next.js*.

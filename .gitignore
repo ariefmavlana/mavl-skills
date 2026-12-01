@@ -1,13 +1,15 @@
-# Ignore the temporary mount folder
-mnt/
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
 
-# Ignore IDE / local tool settings
-.gemini/
-.antigravity/
-.antigravityignore
+# Claude Code local-only settings
+.claude/settings.local.json
+
+# IDE / OS
 .vscode/
 .idea/
-
-# OS specific files
 .DS_Store
 Thumbs.db

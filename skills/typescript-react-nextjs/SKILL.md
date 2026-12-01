@@ -5,11 +5,12 @@ description: Gunakan skill ini untuk semua pekerjaan yang menyentuh React, Next.
 
 # ⚡ *React*, *Next.js* & *TypeScript*
 
-## 📅 Versi Acuan Utama (Juli 2026)
+## 📅 Versi Acuan Utama (diverifikasi dari npm & endoflife.date, Desember 2026)
 
-1.  **Next.js:** `16.2.10` *Stable* (*App Router default*)
-2.  **React:** `19.2.7` *Stable*
-3.  **Node.js Runtime:** `22.0+` *Minimum* (`24 LTS` Direkomendasikan)
+1.  **Next.js:** `16.4.6` *Stable* (*App Router default*)
+2.  **React:** `19.3.1` *Stable*
+3.  **Node.js Runtime:** `24 LTS` *Minimum* untuk proyek baru, `26 LTS` direkomendasikan (Node 22 dan lebih lama tidak dipakai untuk proyek baru)
+4.  **TypeScript:** `7.0` (lihat skill `typescript`)
 
 > [!IMPORTANT]
 > *Next.js* sering merilis tambalan keamanan (*security patches*) untuk *Server Components* dan *Proxy*. Selalu periksa dan gunakan versi stabil terbaru sebelum melakukan instalasi. Jalankan perintah `npm show next version` untuk mendapatkan rilis stabil terkini.

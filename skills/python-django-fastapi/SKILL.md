@@ -5,11 +5,11 @@ description: Gunakan skill ini untuk pekerjaan Python backend — membuat atau m
 
 # 🐍 *Python Backend* — *Django* & *FastAPI*
 
-## 📅 Versi & *Toolchain* Acuan (Juli 2026)
+## 📅 Versi & *Toolchain* Acuan (diverifikasi dari PyPI & endoflife.date, Desember 2026)
 
-1.  **Python:** `3.13` / `3.14` *Baseline* (Stabil untuk proyek baru)
-2.  **FastAPI:** `0.139.0` (Selalu kunci versi pada rentang `>=0.139.x,<0.140.0`)
-3.  **Django:** `5.2.16 LTS` *Baseline*
+1.  **Python:** `3.13` *Baseline* minimum, `3.14` direkomendasikan untuk proyek baru (`3.15` sudah rilis; pakai setelah dependency utama mendukungnya)
+2.  **FastAPI:** `0.165.0` (Masih 0.x: kunci versi minor, misalnya `>=0.165,<0.166`, dan baca *release notes* sebelum naik minor)
+3.  **Django:** `5.2.19 LTS` *Baseline* untuk proyek jangka panjang (dukungan hingga April 2028); `6.1.3` terbaru bila siap mengikuti siklus non-LTS (memerlukan Python `>=3.12`)
 
 ### 🛠️ Standar Perkakas Pengembangan Modern
 

@@ -1,13 +1,13 @@
 ---
 name: taste-corpus
-description: Kumpulan contoh "kode yang terasa pas" vs "kode yang terasa salah walau fungsional benar", beserta alasannya. Dirujuk oleh CODER PRO dan REVIEWER untuk keputusan halus yang tidak tertulis eksplisit di brief. Tumbuh dari feedback orkestrator dari waktu ke waktu.
+description: Kumpulan contoh "kode yang terasa pas" vs "kode yang terasa salah walau fungsional benar", beserta alasannya. Dirujuk oleh coder dan reviewer untuk keputusan halus yang tidak tertulis eksplisit di brief. Tumbuh dari feedback orkestrator dari waktu ke waktu.
 ---
 
 # Taste Corpus
 
 File ini sengaja dimulai kosong sebagai kerangka. Isinya bukan aturan gaya generik (itu urusan linter) - isinya kalibrasi rasa yang spesifik ke orkestrator dan proyek ini, yang tidak bisa diturunkan dari spec tertulis.
 
-Cara mengisi: setiap kali orkestrator menolak atau meralat hasil CODER PRO dengan alasan "ini kerasa nggak pas" (bukan "ini salah secara fungsional"), tambahkan satu entri baru di bawah dengan format berikut.
+Cara mengisi: setiap kali orkestrator menolak atau meralat hasil kerja Claude dengan alasan "ini kerasa nggak pas" (bukan "ini salah secara fungsional"), tambahkan satu entri baru di bawah dengan format berikut.
 
 ## Format Entri
 

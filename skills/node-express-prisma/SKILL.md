@@ -5,9 +5,11 @@ description: Gunakan skill ini untuk pekerjaan Node.js backend — Express route
 
 # 🚀 *Express* & *Prisma ORM*
 
-## 📅 Versi Acuan Utama (Juli 2026)
+## 📅 Versi Acuan Utama (diverifikasi dari npm, Desember 2026)
 
-1.  **Prisma ORM:** `v7` (`v7.8.0+`) *Major* Rilis Terbaru
+1.  **Prisma ORM:** `v7` (`7.10.1` stabil terakhir).
+    > [!WARNING]
+    > Tag npm `latest` untuk `prisma` saat ini menunjuk ke `8.0.0-rc` (*release candidate*). Pasang dengan versi eksplisit, misalnya `pnpm add -D prisma@7 && pnpm add @prisma/client@7`, sampai v8 dinyatakan stabil.
 2.  **Arsitektur WASM:** Menggunakan kompilator kueri berbasis *TypeScript* / *WASM* (tanpa ketergantungan mesin *Rust* eksternal), menghasilkan ukuran *bundle* hingga 90% lebih kecil dan eksekusi 3.4x lebih cepat dibanding versi terdahulu.
 
 ---

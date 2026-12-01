@@ -1,6 +1,6 @@
 ---
 name: shared-score
-description: Format dan lokasi kanonis untuk brief/keputusan yang harus dibaca sama oleh semua agent (LEAD, CODER, CODER PRO, REVIEWER). Dipakai setiap kali mulai task baru atau saat perlu cek keputusan yang sudah diambil sebelumnya.
+description: Format dan lokasi kanonis untuk brief/keputusan yang harus dibaca sama oleh semua agent (LEAD/sesi utama, coder, reviewer). Dipakai setiap kali mulai task baru atau saat perlu cek keputusan yang sudah diambil sebelumnya.
 ---
 
 # Shared Score
@@ -23,7 +23,7 @@ Shared score adalah satu-satunya sumber kebenaran (*single source of truth*) soa
 - Kontrak interface, batasan arsitektur, constraint yang tidak boleh dilanggar.
 
 ## Terbuka untuk interpretasi
-- Bagian yang sengaja dibiarkan fleksibel untuk CODER/CODER PRO.
+- Bagian yang sengaja dibiarkan fleksibel untuk coder.
 
 ## Asumsi yang diambil LEAD
 - Daftar asumsi eksplisit, supaya orkestrator bisa koreksi sebelum eksekusi.
@@ -32,11 +32,12 @@ Shared score adalah satu-satunya sumber kebenaran (*single source of truth*) soa
 - <tanggal> - <agent> - <apa yang berubah dan kenapa>
 
 ## Temuan Di Luar Scope
-- Diisi CODER/CODER PRO kalau nemu sesuatu di luar brief. Bukan dieksekusi sendiri, tapi dicatat di sini untuk ditinjau LEAD/orkestrator.
+- Diisi coder kalau menemukan sesuatu di luar brief. Bukan dieksekusi sendiri, tapi dicatat di sini untuk ditinjau LEAD/orkestrator.
 ```
 
 ## Aturan
 
 1. Semua agent WAJIB membaca file ini di awal task sebelum bertindak.
-2. Hanya LEAD yang boleh mengubah bagian "Non-negotiable" dan "Terbuka untuk interpretasi". CODER dan CODER PRO hanya menambah entri di "Log Perubahan" dan "Temuan Di Luar Scope".
+2. Hanya LEAD yang boleh mengubah bagian "Non-negotiable" dan "Terbuka untuk interpretasi". coder hanya menambah entri di "Log Perubahan" dan "Temuan Di Luar Scope".
 3. Kalau ada agent yang butuh mengubah keputusan non-negotiable di tengah eksekusi, itu WAJIB dilempar balik ke LEAD/orkestrator dulu - bukan diubah langsung oleh agent yang sedang eksekusi.
+4. Status `disetujui-orkestrator` hanya diisi setelah Arief menyetujui brief. Coder tidak boleh mulai sebelum status itu.

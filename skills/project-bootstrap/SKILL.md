@@ -5,7 +5,7 @@ description: Gunakan skill ini saat memulai project baru dari nol — scaffoldin
 
 # 🚀 Inisialisasi Proyek (*Project Bootstrap*)
 
-Dokumen ini menyediakan panduan cepat (*quick start guide*) untuk menginisialisasi proyek baru dengan tumpukan teknologi (*tech stack*) yang disepakati pada berkas `AGENTS.md`. Tujuannya adalah memastikan setiap proyek baru memiliki fondasi (*baseline*) yang seragam sejak hari pertama.
+Dokumen ini menyediakan panduan cepat (*quick start guide*) untuk menginisialisasi proyek baru dengan tumpukan teknologi (*tech stack*) yang disepakati pada `CLAUDE.md`. Tujuannya adalah memastikan setiap proyek baru memiliki fondasi (*baseline*) yang seragam sejak hari pertama.
 
 ---
 
@@ -43,7 +43,7 @@ Jalankan perintah berikut untuk membuat proyek *Express* dengan *Prisma v7*:
 ```bash
 mkdir my-service && cd my-service
 pnpm init
-pnpm add express prisma @prisma/client zod helmet cors express-rate-limit
+pnpm add express prisma@7 @prisma/client@7 zod helmet cors express-rate-limit
 pnpm add -D typescript tsx @types/express @types/node vitest
 pnpm exec prisma init --datasource-provider postgresql
 ```
@@ -99,7 +99,7 @@ volumes:
 
 1.  **Inisialisasi Git:** Jalankan perintah `git init` dan pastikan berkas `.gitignore` telah menyertakan direktori sensitif (seperti `node_modules`, `.env`, `__pycache__`, dan berkas hasil kompilasi) sebelum melakukan komitmen (*commit*) pertama.
 2.  **Penerapan Linter & Formatter:** Konfigurasikan aturan kerapian kode (*linter/formatter*) sejak awal proyek untuk menghindari utang teknis penataan ulang kode di masa mendatang.
-3.  **Integrasi AGENTS.md:** Buat tautan simbolis (*symlink*) atau salin berkas `AGENTS.md` ke root repositori agar asisten kecerdasan buatan (*AI assistant*) langsung mengenali aturan tumpukan teknologi yang digunakan.
+3.  **CLAUDE.md proyek:** Jalankan `/init` di Claude Code untuk membuat `CLAUDE.md` di root repositori, lalu pangkas hingga hanya berisi hal yang tidak bisa dibaca dari kode (perintah build/test, konvensi khusus, keputusan arsitektur). Aturan global tetap di `~/.claude/CLAUDE.md`.
 4.  **Konfigurasi CI Awal:** Bangun konfigurasi integrasi kontinu (*CI pipeline*) minimal untuk menjalankan pemeriksaan sintaksis dan pengujian unit pada setiap pengajuan kode baru.
 
 ---

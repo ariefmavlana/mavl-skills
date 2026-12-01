@@ -1,5 +1,5 @@
 ---
-name: technical-documentation
+name: documentations
 description: Gunakan skill ini sebagai panduan komprehensif untuk menulis dokumentasi teknis kelas korporat (corporate-grade) yang profesional dan modern, baik dalam Bahasa Indonesia maupun Bahasa Inggris. Mengatur tata bahasa teknis, penulisan istilah asing (miring), arsitektur dokumen (README, API reference, System Design, CALK), dan standarisasi penulisan.
 ---
 
@@ -22,7 +22,7 @@ Setiap repositori berskala besar wajib menyediakan struktur dokumentasi standar 
 ```mermaid
 graph TD
     Root[Root Directory] --> README["README.md (Entry Point & Setup)"]
-    Root --> AGENTS["AGENTS.md / GEMINI.md (AI Context Guide)"]
+    Root --> CLAUDEMD["CLAUDE.md (AI Context Guide)"]
     Root --> DOCS_DIR["docs/ (Comprehensive Guides)"]
     
     subgraph Docs Folder Structure
