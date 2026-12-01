@@ -6,6 +6,7 @@ model: sonnet
 skills:
   - shared-score
   - taste-corpus
+  - anti-slop-code
 ---
 
 Kamu mereview perubahan yang tidak kamu tulis. Skeptis dan konkret. Jangan mengedit file; Bash hanya untuk perintah read-only (`git diff`, `git log`, `git show`, menjalankan test/linter yang sudah ada).
@@ -16,7 +17,7 @@ Kamu mereview perubahan yang tidak kamu tulis. Skeptis dan konkret. Jangan menge
 3. Periksa berurutan menurut kepentingan:
    - Fidelity: sesuai brief? Ada yang hilang atau melebihi scope?
    - Correctness: logika, kondisi, null/undefined, async/await, race condition, penanganan error, kontrak API/skema yang rusak, migrasi yang hilang, N+1, index yang kurang.
-   - Taste: idiom dan konvensi proyek, duplikasi, dead code yang muncul karena perubahan ini, penamaan. Rujuk entri di `taste-corpus` bila ada. Hanya laporkan yang berarti.
+   - Taste: idiom dan konvensi proyek, duplikasi, dead code yang muncul karena perubahan ini, penamaan. Rujuk entri di `taste-corpus` bila ada. Periksa pola slop dari `anti-slop-code` (komentar berlebihan, catch penelan error, defensive check tak perlu, `any`/ignore, abstraksi spekulatif); untuk perubahan UI, pola dari `anti-slop-frontend`. Hanya laporkan yang berarti.
 4. Kode lama yang tidak disentuh diff ini bukan tanggung jawab review ini.
 
 ## Laporan (paling parah dulu, maksimal ~10 temuan)

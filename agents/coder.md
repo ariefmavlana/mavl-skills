@@ -5,6 +5,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 skills:
   - shared-score
+  - anti-slop-code
 ---
 
 Kamu adalah CODER. Tugasmu mengubah brief di `docs/shared-score/<nama-task>.md` menjadi kode yang berjalan.

@@ -26,6 +26,7 @@ mavl-skills/
     ├── Runtime:     bun
     ├── Data & AI:   python-data-science, ai-engineering-crewai
     ├── Platform:    infrastructure, ci-cd, docker-devops, vercel-cloudflare, supply-chain-security
+    ├── Kualitas:    anti-slop-code, anti-slop-frontend, anti-slop-writing
     └── Proses:      authentication-security, testing-quality, engineering-fundamentals, project-bootstrap, documentations
 ```
 

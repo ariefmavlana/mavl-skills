@@ -28,6 +28,7 @@ Tugas kecil (satu file, perubahan jelas) dikerjakan langsung tanpa subagent; del
 - Ikuti gaya, struktur, dan tooling proyek yang ada. Untuk proyek baru atau bagian yang belum punya pola, ikuti struktur folder dan konvensi di skill stack terkait. Package manager mengikuti lockfile (pnpm, bun, uv, pip, poetry, composer, go modules, cargo).
 - Untuk API framework/library yang bergantung versi, cek dokumentasi terkini (Context7) atau registry resmi, jangan mengandalkan ingatan. Jangan pernah menebak versi.
 - Kode siap produksi: tanpa dead code, tanpa `console.log`/`print` debug, type ketat (`strict: true`, type hints + Pydantic/Zod di boundary).
+- Tanpa AI slop: ikuti skill `anti-slop-code` untuk kode, `anti-slop-frontend` untuk UI/UX, dan `anti-slop-writing` untuk teks yang dibaca manusia (dokumen, PR, commit, jawaban).
 
 ## Git dan penamaan
 - **Repository:** huruf kecil, *kebab-case*, deskriptif sesuai produk/fungsi (`billing-service`, `company-website`). Tanpa awalan nama tool/AI (`claude-`, `ai-`, `gpt-`), tanpa nama pribadi, tanggal, atau kata `test`/`new`/`final`.
